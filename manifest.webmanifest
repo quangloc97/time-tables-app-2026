@@ -1,0 +1,15 @@
+{
+  "name": "Time Tables",
+  "short_name": "Time Tables",
+  "description": "Lập kế hoạch thời gian theo lưới 10 phút",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "lang": "vi",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
