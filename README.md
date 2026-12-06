@@ -1,4 +1,4 @@
-# Time Tables 1.1 (web app)
+# Time Tables 1.2 (web app)
 
 Upload all files in this folder to the root of a GitHub repository, then turn on GitHub Pages (Settings → Pages → Deploy from a branch → main / root).
 

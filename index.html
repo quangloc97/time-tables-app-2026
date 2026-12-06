@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, interactive-widget=resizes-visual">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Time Tables">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Time Tables</title>
 <style>
-:root{--line:#DADDE1;--line2:#EEF0F2;--head:#F4F5F6;--ink:#111111;--mute:#5A5E65;--mute2:#6B6F76;--red:#E5484D;--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;--font:var(--sys);--rowH:29px}
+:root{--line:#DADDE1;--line2:#EEF0F2;--head:#F4F5F6;--ink:#111111;--mute:#5A5E65;--mute2:#6B6F76;--red:#E5484D;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;--rowH:29px}
 html.uf{--font:"TTUser",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#fff;color:var(--ink);font-family:var(--font);font-variant-numeric:tabular-nums;overscroll-behavior:none}
@@ -45,27 +45,25 @@ svg{display:block}
 .colhead .cs{flex:1;display:grid;grid-template-columns:repeat(6,1fr)}
 .colhead .cs span{display:flex;align-items:center;justify-content:center;border-right:1px solid #E6E8EB}
 .grid{flex:1;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
-.row{display:flex;height:var(--rowH);border-bottom:1px solid var(--line);position:relative}
-.row.ed{z-index:8}
+.gin{position:relative}
+.row{display:flex;height:var(--rowH);border-bottom:1px solid var(--line)}
 .hr{width:36px;flex:none;border-right:1px solid var(--line);background:var(--head);color:var(--mute2);font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center}
 .hr.now{background:var(--ink);color:#fff}
 .cells{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative;min-width:0}
 .e{border-right:1px solid var(--line2);cursor:cell}
 .e:nth-child(6n){border-right:0}
 .e.pv{background:#D5D8DD}
-.b{position:relative;display:flex;align-items:center;padding:0 5px;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;cursor:pointer}
-.b.sel{z-index:2;overflow:visible}
-.b input{width:100%;height:100%;border:0;background:transparent;padding:0;font-size:16px;font-weight:600;color:inherit}
-.b input::placeholder{color:inherit;opacity:.5}
-.h{position:absolute;width:12px;height:12px;border:2px solid #fff;z-index:5;touch-action:none;cursor:ns-resize}
+.b{position:relative;min-width:0;cursor:pointer}
+.b.sel{z-index:2}
+.h{position:absolute;width:13px;height:13px;border:2px solid #fff;z-index:6;touch-action:none;cursor:ns-resize}
 .h::before{content:"";position:absolute;top:-14px;left:-14px;right:-14px;bottom:-14px}
 .h.end{right:-6px;bottom:-6px}.h.start{left:-6px;top:-6px}
 .nowl{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--red);z-index:4;pointer-events:none}
 .nowl::before{content:"";position:absolute;top:-1px;left:-3px;width:8px;height:8px;background:var(--red)}
-.sugg{position:absolute;left:36px;right:0;top:100%;display:none;flex-wrap:wrap;background:#fff;border:1px solid var(--ink);border-top:0;z-index:9;box-shadow:0 8px 16px rgba(0,0,0,.08)}
-.sugg.show{display:flex}
-.sugg button{height:40px;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.sugg i{width:10px;height:10px;flex:none}
+.lbl-l{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 5px;overflow:hidden;pointer-events:none;font-weight:600;line-height:1.15;overflow-wrap:anywhere;z-index:3}
+.lbl-l span{display:block;max-width:100%}
+.mv{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;z-index:7;touch-action:none;cursor:grab}
+.mv::before{content:"";position:absolute;top:-14px;left:-14px;right:-14px;bottom:-14px}
 .hint{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;background:var(--head);border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--mute);pointer-events:none}
 nav.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);background:#fff;flex:none}
 nav.tabs button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:500;color:var(--mute);border-left:1px solid var(--line)}
@@ -90,7 +88,6 @@ nav.tabs svg{width:20px;height:20px}
 .prop>.v{display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:600}
 .prop>.v.muted{font-size:13px;font-weight:400;color:var(--mute2)}
 .rel{position:relative}
-.rel .sugg{left:96px;z-index:9}
 .g{display:grid}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g5{grid-template-columns:1fr 1fr 1.4fr 1fr 1fr}.g8{grid-template-columns:repeat(8,1fr)}
 .g>button,.g>span,.g>div{min-height:44px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;color:#3C4047;min-width:0}
 .g2>:nth-child(2n),.g3>:nth-child(3n),.g5>:nth-child(5n),.g8>:nth-child(8n){border-right:0}
@@ -124,7 +121,7 @@ nav.tabs svg{width:20px;height:20px}
 .wkcols{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wkcol{position:relative;border-right:1px solid var(--line);cursor:pointer;overflow:hidden}
 .wkcol:last-child{border-right:0}
-.wb{position:absolute;left:0;right:0;font-size:9px;font-weight:600;padding:2px 3px 0;overflow:hidden;white-space:nowrap;border-bottom:1px solid #fff}
+.wb{position:absolute;left:0;right:0;font-size:9px;font-weight:600;padding:2px 3px 0;overflow:hidden;white-space:nowrap;border-bottom:1px solid #fff;display:flex;align-items:center;justify-content:center;text-align:center}
 .wnow{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:3}
 .kpi{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
 .kpi>div{padding:10px 14px;display:flex;flex-direction:column;gap:2px}
@@ -153,18 +150,32 @@ nav.tabs svg{width:20px;height:20px}
 .tpl .strip{flex:1;position:relative;margin:10px 0;background:linear-gradient(to right,transparent calc(33.33% - 1px),var(--line2) calc(33.33% - 1px),var(--line2) 33.33%,transparent 33.33%,transparent calc(66.66% - 1px),var(--line2) calc(66.66% - 1px),var(--line2) 66.66%,transparent 66.66%)}
 .tpl .strip i{position:absolute;top:0;bottom:0;border-right:1px solid #fff}
 .tpl .del{width:44px;flex:none;border-left:1px solid var(--line);background:transparent;display:flex;align-items:center;justify-content:center;color:var(--mute)}
-.pal button{min-height:44px;border-right:1px solid #fff!important;border-bottom:1px solid #fff!important}
+.pal button{min-height:40px;border-right:1px solid #fff!important;border-bottom:1px solid #fff!important}
 .pal button.pick{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px var(--ink)}
 .foot{padding:16px 14px 24px;font-size:11px;color:var(--mute2);line-height:1.5}
+.sugg{display:none;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#fff}
+.sugg.show{display:flex}
+.sugg button{height:40px;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-right:1px solid var(--line)}
+.sugg i{width:10px;height:10px;flex:none}
+#dlg{position:fixed;left:0;right:0;max-width:520px;margin:0 auto;top:100%;background:#fff;border-top:2px solid var(--ink);box-shadow:0 -8px 24px rgba(0,0,0,.08);z-index:40;display:none;font-family:var(--font)}
+#dlg.show{display:block}
+#dlg .drow{display:grid;grid-template-columns:minmax(0,1fr) 72px;height:48px;border-bottom:1px solid var(--line)}
+#dlg .drow input{border:0;padding:0 14px;font-size:17px;font-weight:600;min-width:0}
+#dlg .drow button{border-left:1px solid var(--line);font-weight:700;font-size:14px;background:var(--ink);color:#fff}
+#dlg .dl{display:flex;align-items:center;justify-content:space-between;height:26px;padding:0 14px;background:var(--head);border-bottom:1px solid var(--line);font-size:10px;font-weight:600;color:var(--mute);letter-spacing:.04em}
+#dlg .pal button{min-height:34px}
+#dlg .g3>button{min-height:38px;font-size:12px}
+#dlg .g2>button{min-height:42px}
 #toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:stretch;background:var(--ink);color:#fff;font-family:var(--font);font-size:13px;font-weight:500;max-width:92vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 #toast.show{opacity:1}
 #toast.undo{pointer-events:auto}
-#toast span{padding:11px 14px}
-#toast button{background:transparent;color:#fff;font-weight:700;padding:0 14px;border-left:1px solid #444;text-decoration:underline}
+#toast span{padding:11px 14px;white-space:nowrap}
+#toast button{background:transparent;color:#fff;font-weight:700;padding:0 14px;white-space:nowrap;border-left:1px solid #444;text-decoration:underline}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="dlg" role="dialog"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="imp" accept="application/json,.json" style="display:none">
 <input type="file" id="fontimp" multiple style="display:none">
@@ -172,9 +183,9 @@ nav.tabs svg{width:20px;height:20px}
 (() => {
 'use strict';
 const KEY = 'timetables.v1';
-const VERSION = '1.1';
+const VERSION = '1.2';
 const $ = (s) => document.querySelector(s);
-const app = $('#app');
+const app = $('#app'), dlg = $('#dlg');
 const pad = (n) => String(n).padStart(2, '0');
 const fmt = (v) => pad(Math.floor(v / 60)) + ':' + pad(v % 60);
 const hm = (v) => Math.floor(v / 60) + 'h' + pad(v % 60);
@@ -190,38 +201,40 @@ const mix = (hex, to, a) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.s
 const tint = (c) => mix(c, '#ffffff', 0.8);
 const deep = (c) => mix(c, '#000000', 0.58);
 const PALETTE = ['#E5484D', '#F2994A', '#E5B92E', '#8BBF3F', '#3FB28A', '#2BA3B5', '#5B7CFA', '#3E4FB8', '#A877D6', '#D964A8', '#C27B5A', '#8C6E4A', '#6F8F72', '#7C8794', '#9AA0A6', '#111111'];
+const RANDOM_POOL = PALETTE.filter((p) => ['#111111', '#9AA0A6', '#7C8794'].indexOf(p) < 0);
 const tm = (t) => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
 const TB = (arr) => arr.map(([s, e, c, t, tags]) => ({ s: tm(s), e: tm(e), c, t, tags: tags || [] }));
 const TAGRE = /#([^\s#]+)/g;
 const normTag = (s) => s.replace(/^#+/, '').trim().toLowerCase();
+const normName = (s) => (s || '').trim().replace(/\s+/g, ' ').toLowerCase();
 
 // ---------- Ngôn ngữ ----------
 const I18N = {
   vi: {
-    wd: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'], week: 'TUẦN', tabs: ['Ngày', 'Tuần', 'Thống kê', 'Mẫu', 'Phân loại'], all: 'Tất cả', untitled: 'Không tên', ph: 'Tên block  #tag',
-    hint: 'Chạm ô trống để tạo block · chạm ô có màu để xoá 10 phút · giữ block để đổi tên và kéo giờ · gõ #tag ngay trong tên',
-    cancel: 'Huỷ', detail: 'Chi tiết block', done: 'Xong', name: 'TÊN', date: 'NGÀY', start: 'BẮT ĐẦU', end: 'KẾT THÚC', cat: 'PHÂN LOẠI', tag: 'TAG', later: 'LẶP · NHẮC', laterV: 'Sẽ có ở bản sau', delBlock: 'Xoá block', newTag: '+ Tag mới',
+    wd: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'], week: 'TUẦN', tabs: ['Ngày', 'Tuần', 'Thống kê', 'Mẫu', 'Phân loại'], all: 'Tất cả', ph: 'Tên block  #tag',
+    hint: 'Chạm ô trống để tạo block · chạm ô đầu/cuối của block để xoá bớt · giữ 0.8 giây để sửa tên, màu, phân loại · chạm 2 lần để kéo giãn hoặc di chuyển',
+    cancel: 'Huỷ', detail: 'Chi tiết block', done: 'Xong', name: 'TÊN', date: 'NGÀY', start: 'BẮT ĐẦU', end: 'KẾT THÚC', color: 'MÀU', cat: 'PHÂN LOẠI', tag: 'TAG', later: 'LẶP · NHẮC', laterV: 'Sẽ có ở bản sau', delBlock: 'Xoá block', newTag: '+ Tag mới', more: 'Chi tiết…',
     only: 'Chỉ ', scheduled: 'ĐÃ LÊN LỊCH', deep: 'DEEP WORK · #deep', count: 'SỐ BLOCK', byDay: 'THEO NGÀY (GIỜ)', byCat: 'Theo phân loại', byTag: 'Theo tag', noBlocks: 'Chưa có block nào trong tuần này.',
     tpl: 'Mẫu', saveDayTpl: (d) => 'Lưu ngày ' + d + ' làm mẫu', tplName: 'Tên mẫu', save: 'Lưu', tplHead: 'MẪU NGÀY', apply: (n, d) => 'Áp dụng “' + n + '” cho ' + d, tplNote: 'Mẫu thay toàn bộ block của ngày đang chọn (đổi ngày ở tab Ngày). Block lặp lại sẽ có ở bản sau.', blocks: (n) => n + ' block', tplWord: 'Mẫu',
-    cats: 'Phân loại & tag', addCat: '+ Phân loại', colColor: 'MÀU', colName: 'TÊN', colBlocks: 'BLOCK', colHours: 'GIỜ/TUẦN', colorFor: (n) => 'MÀU CHO “' + n + '”', delCat: (n) => 'Xoá phân loại “' + n + '”', tagsHead: 'TAG · MÀU TAG ƯU TIÊN HƠN PHÂN LOẠI', addTag: '+ Tag', delTag: (t) => 'Xoá tag #' + t, newCat: 'Phân loại mới', tagPh: 'tên tag', add: 'Thêm',
+    cats: 'Phân loại & tag', addCat: '+ Phân loại', colColor: 'MÀU', colName: 'TÊN', colBlocks: 'BLOCK', colHours: 'GIỜ/TUẦN', colorFor: (n) => 'MÀU CHO “' + n + '”', delCat: (n) => 'Xoá phân loại “' + n + '”', tagsHead: 'TAG · GẮN TAG LÀ BLOCK ĐỔI SANG MÀU TAG', addTag: '+ Tag', delTag: (t) => 'Xoá tag #' + t, newCat: 'Phân loại mới', tagPh: 'tên tag', add: 'Thêm',
     settings: 'Cài đặt', back: '‹ Quay lại', lang: 'NGÔN NGỮ', night: 'KHUNG 00–06H', show: 'Hiện', hide: 'Ẩn', overlap: 'CHỒNG GIỜ', trim: 'Cắt ngắn', shift: 'Dời block',
-    overlapNote: 'Khi kéo dài một block đè lên block khác: Cắt ngắn = block bị cấn bị cắt bớt. Dời block = toàn bộ block phía sau dời lại, phía trước dời lên.',
+    overlapNote: 'Khi kéo dài hoặc di chuyển một block đè lên block khác: Cắt ngắn = block bị cấn bị cắt bớt. Dời block = toàn bộ block phía sau dời lại, phía trước dời lên.',
     font: 'PHÔNG CHỮ', fontImport: 'Nhập file font', fontSys: 'Dùng phông hệ thống', fontUsing: (n) => 'Đang dùng: ' + n, fontNone: 'Chưa nhập font · đang dùng phông hệ thống', fontNote: 'Chọn các file .ttf (Regular, Medium, Bold). Font chỉ lưu trong app trên máy này, không đưa lên GitHub.',
     backup: 'SAO LƯU', exp: 'Xuất dữ liệu', imp: 'Nhập dữ liệu', foot: (v) => 'Time Tables ' + v + ' · dữ liệu chỉ lưu trên máy này. Nên xuất sao lưu định kỳ. Các tính năng khác sẽ thêm vào menu này ở bản sau.',
-    undo: 'Hoàn tác', deleted: 'Đã xoá block', erased: 'Đã xoá 10 phút', removedN: (n) => n + ' block bị xoá vì không còn chỗ', applied: (n) => 'Đã áp dụng “' + n + '”', tplSaved: (n) => 'Đã lưu mẫu “' + n + '”', dayEmpty: 'Ngày này chưa có block nào', saveFail: 'Không lưu được dữ liệu', imported: 'Đã nhập dữ liệu', badFile: 'File không đúng định dạng Time Tables', fontOk: (n) => 'Đã nhập ' + n + ' file font', fontBad: 'Không đọc được file font', create: (t) => '+ Tạo #' + t, tplDeleted: 'Đã xoá mẫu', catDeleted: 'Đã xoá phân loại', tagDeleted: 'Đã xoá tag', fontCleared: 'Đã chuyển về phông hệ thống'
+    undo: 'Hoàn tác', deleted: 'Đã xoá block', erased: 'Đã xoá 10 phút', removedN: (n) => n + ' block bị xoá vì không còn chỗ', applied: (n) => 'Đã áp dụng “' + n + '”', tplSaved: (n) => 'Đã lưu mẫu “' + n + '”', dayEmpty: 'Ngày này chưa có block nào', saveFail: 'Không lưu được dữ liệu', imported: 'Đã nhập dữ liệu', badFile: 'File không đúng định dạng Time Tables', fontOk: (n) => 'Đã nhập ' + n + ' file font', fontBad: 'Không đọc được file font', create: (t) => '+ Tạo #' + t, tplDeleted: 'Đã xoá mẫu', catDeleted: 'Đã xoá phân loại', tagDeleted: 'Đã xoá tag', fontCleared: 'Đã chuyển về phông hệ thống', merged: 'Đã gộp 2 block cùng tên'
   },
   en: {
-    wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], week: 'WEEK', tabs: ['Day', 'Week', 'Stats', 'Templates', 'Categories'], all: 'All', untitled: 'Untitled', ph: 'Block name  #tag',
-    hint: 'Tap an empty cell to create a block · tap a coloured cell to erase 10 min · hold a block to rename and drag its time · type #tag in the name',
-    cancel: 'Cancel', detail: 'Block details', done: 'Done', name: 'NAME', date: 'DATE', start: 'START', end: 'END', cat: 'CATEGORY', tag: 'TAGS', later: 'REPEAT · ALERT', laterV: 'Coming in a later version', delBlock: 'Delete block', newTag: '+ New tag',
+    wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], week: 'WEEK', tabs: ['Day', 'Week', 'Stats', 'Templates', 'Categories'], all: 'All', ph: 'Block name  #tag',
+    hint: 'Tap an empty cell to create a block · tap the first/last cell of a block to trim it · hold 0.8 s to edit name, colour, category · double-tap to stretch or move',
+    cancel: 'Cancel', detail: 'Block details', done: 'Done', name: 'NAME', date: 'DATE', start: 'START', end: 'END', color: 'COLOUR', cat: 'CATEGORY', tag: 'TAGS', later: 'REPEAT · ALERT', laterV: 'Coming in a later version', delBlock: 'Delete block', newTag: '+ New tag', more: 'Details…',
     only: 'Only ', scheduled: 'SCHEDULED', deep: 'DEEP WORK · #deep', count: 'BLOCKS', byDay: 'BY DAY (HOURS)', byCat: 'By category', byTag: 'By tag', noBlocks: 'No blocks this week yet.',
     tpl: 'Templates', saveDayTpl: (d) => 'Save ' + d + ' as template', tplName: 'Template name', save: 'Save', tplHead: 'DAY TEMPLATES', apply: (n, d) => 'Apply “' + n + '” to ' + d, tplNote: 'A template replaces every block on the selected day (change the day in the Day tab). Repeating blocks are coming in a later version.', blocks: (n) => n + (n === 1 ? ' block' : ' blocks'), tplWord: 'Template',
-    cats: 'Categories & tags', addCat: '+ Category', colColor: 'COLOUR', colName: 'NAME', colBlocks: 'BLOCKS', colHours: 'HRS/WEEK', colorFor: (n) => 'COLOUR FOR “' + n + '”', delCat: (n) => 'Delete category “' + n + '”', tagsHead: 'TAGS · TAG COLOUR OVERRIDES CATEGORY', addTag: '+ Tag', delTag: (t) => 'Delete tag #' + t, newCat: 'New category', tagPh: 'tag name', add: 'Add',
+    cats: 'Categories & tags', addCat: '+ Category', colColor: 'COL.', colName: 'NAME', colBlocks: 'BLOCKS', colHours: 'HRS/WEEK', colorFor: (n) => 'COLOUR FOR “' + n + '”', delCat: (n) => 'Delete category “' + n + '”', tagsHead: 'TAGS · A TAGGED BLOCK TAKES THE TAG COLOUR', addTag: '+ Tag', delTag: (t) => 'Delete tag #' + t, newCat: 'New category', tagPh: 'tag name', add: 'Add',
     settings: 'Settings', back: '‹ Back', lang: 'LANGUAGE', night: '00–06 HOURS', show: 'Show', hide: 'Hide', overlap: 'OVERLAP', trim: 'Trim', shift: 'Shift blocks',
-    overlapNote: 'When a block is stretched over another: Trim = the overlapped block gets shortened. Shift blocks = every later block moves later, every earlier block moves earlier.',
+    overlapNote: 'When a block is stretched or moved over another: Trim = the overlapped block gets shortened. Shift blocks = every later block moves later, every earlier block moves earlier.',
     font: 'FONT', fontImport: 'Import font files', fontSys: 'Use system font', fontUsing: (n) => 'Using: ' + n, fontNone: 'No font imported · using system font', fontNote: 'Pick the .ttf files (Regular, Medium, Bold). Fonts are stored only inside the app on this device, never on GitHub.',
     backup: 'BACKUP', exp: 'Export data', imp: 'Import data', foot: (v) => 'Time Tables ' + v + ' · data is stored only on this device. Export a backup now and then. More features will land in this menu later.',
-    undo: 'Undo', deleted: 'Block deleted', erased: 'Erased 10 min', removedN: (n) => n + ' block(s) removed — no room left', applied: (n) => 'Applied “' + n + '”', tplSaved: (n) => 'Saved template “' + n + '”', dayEmpty: 'This day has no blocks yet', saveFail: 'Could not save data', imported: 'Data imported', badFile: 'Not a Time Tables file', fontOk: (n) => 'Imported ' + n + ' font file(s)', fontBad: 'Could not read the font file', create: (t) => '+ Create #' + t, tplDeleted: 'Template deleted', catDeleted: 'Category deleted', tagDeleted: 'Tag deleted', fontCleared: 'Back to the system font'
+    undo: 'Undo', deleted: 'Block deleted', erased: 'Erased 10 min', removedN: (n) => n + ' block(s) removed — no room left', applied: (n) => 'Applied “' + n + '”', tplSaved: (n) => 'Saved template “' + n + '”', dayEmpty: 'This day has no blocks yet', saveFail: 'Could not save data', imported: 'Data imported', badFile: 'Not a Time Tables file', fontOk: (n) => 'Imported ' + n + ' font file(s)', fontBad: 'Could not read the font file', create: (t) => '+ Create #' + t, tplDeleted: 'Template deleted', catDeleted: 'Category deleted', tagDeleted: 'Tag deleted', fontCleared: 'Back to the system font', merged: 'Merged 2 blocks with the same name'
   }
 };
 const L = () => I18N[state.settings.lang] || I18N.vi;
@@ -242,7 +255,7 @@ const TABP = [
 
 function defaults() {
   return {
-    v: 2,
+    v: 3,
     cats: [
       { id: 'creative', name: 'Sáng tạo', color: '#F2994A' }, { id: 'work', name: 'Công việc', color: '#5B7CFA' },
       { id: 'personal', name: 'Cá nhân', color: '#A877D6' }, { id: 'health', name: 'Sức khoẻ', color: '#3FB28A' },
@@ -265,11 +278,10 @@ if (!state || !Array.isArray(state.cats) || !state.blocks) state = defaults();
 function normalize() {
   state.settings = Object.assign({ night: false, mode: 'cut', lang: 'vi' }, state.settings);
   state.templates = state.templates || [];
-  // v1 → v2: tag trở thành {name, color}
   if (!Array.isArray(state.tags)) state.tags = [];
   const old = state.tags.slice(); state.tags = [];
   old.forEach((t) => { if (typeof t === 'string') state.tags.push({ name: t, color: unusedColor() }); else if (t && t.name) state.tags.push(t); });
-  state.v = 2;
+  state.v = 3;
 }
 
 let saveT = null;
@@ -280,22 +292,49 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 const now0 = new Date();
-const ui = { view: 'day', prevView: 'day', date: new Date(now0.getFullYear(), now0.getMonth(), now0.getDate()), sel: null, editing: false, tag: 'all', weekCat: 'all', statsMode: 'cat', tplSel: 0, pick: { type: 'cat', i: 0 }, detail: null, newTag: false, newTpl: false, preview: null, override: null, lastCat: null, scrolledNow: false };
+// sel = block đang chọn; mode: 'edit' (hộp sửa) | 'handles' (chấm kéo giãn / di chuyển)
+const ui = { view: 'day', prevView: 'day', date: new Date(now0.getFullYear(), now0.getMonth(), now0.getDate()), sel: null, mode: null, tag: 'all', weekCat: 'all', statsMode: 'cat', tplSel: 0, pick: { type: 'cat', i: 0 }, detail: null, newTag: false, newTpl: false, preview: null, override: null, scrolledNow: false };
 let fontNames = [];
 let typed = false;
 
 const cat = (id) => state.cats.find((c) => c.id === id) || state.cats[0];
 const findTag = (n) => state.tags.find((t) => t.name === n);
-const bcolor = (b) => { for (const n of b.tags) { const t = findTag(n); if (t) return t.color; } return cat(b.c).color; };
+const bcolor = (b) => { if (b.color) return b.color; for (const n of b.tags) { const t = findTag(n); if (t) return t.color; } return cat(b.c).color; };
 const list = (d) => state.blocks[dkey(d || ui.date)] || [];
-const setList = (arr, d) => { const k = dkey(d || ui.date); if (arr.length) state.blocks[k] = arr.sort((a, b) => a.s - b.s); else delete state.blocks[k]; save(); };
 const findB = (id) => list().find((b) => b.id === id);
 const snapshot = () => JSON.stringify(state);
 
-function unusedColor() {
-  const used = new Set((state.cats || []).map((c) => c.color.toUpperCase()).concat((state.tags || []).filter((t) => t && t.color).map((t) => t.color.toUpperCase())));
-  const free = PALETTE.filter((p) => p !== '#111111' && !used.has(p));
+// Gộp các block liền nhau có cùng tên
+function mergeSame(arr) {
+  arr.sort((a, b) => a.s - b.s);
+  const out = [], remap = {};
+  arr.forEach((b) => {
+    const p = out[out.length - 1];
+    const n = normName(b.t);
+    if (p && p.e === b.s && n && normName(p.t) === n) {
+      p.e = b.e; b.tags.forEach((t) => { if (p.tags.indexOf(t) < 0) p.tags.push(t); });
+      remap[b.id] = p.id;
+    } else out.push(b);
+  });
+  return { out, remap };
+}
+function setList(arr, d) {
+  const k = dkey(d || ui.date);
+  const r = mergeSame(arr.slice());
+  if (r.out.length) state.blocks[k] = r.out; else delete state.blocks[k];
+  if (ui.sel && r.remap[ui.sel]) ui.sel = r.remap[ui.sel];
+  if (ui.detail && r.remap[ui.detail.id]) ui.detail.id = r.remap[ui.detail.id];
+  save();
+  return Object.keys(r.remap).length;
+}
+
+function unusedColor(extraUsed) {
+  const used = new Set((state.cats || []).map((c) => c.color.toUpperCase()).concat((state.tags || []).filter((t) => t && t.color).map((t) => t.color.toUpperCase())).concat(extraUsed || []));
+  const free = RANDOM_POOL.filter((p) => !used.has(p));
   if (free.length) return free[Math.floor(Math.random() * free.length)];
+  return randomHex(used);
+}
+function randomHex(used) {
   for (let k = 0; k < 40; k++) {
     const h = Math.floor(Math.random() * 360), s = 55 + Math.random() * 20, l = 48 + Math.random() * 10;
     const f = (n) => { const kk = (n + h / 30) % 12, a = s / 100 * Math.min(l / 100, 1 - l / 100); const v = l / 100 - a * Math.max(-1, Math.min(kk - 3, 9 - kk, 1)); return Math.round(v * 255).toString(16).padStart(2, '0'); };
@@ -303,6 +342,12 @@ function unusedColor() {
     if (!used.has(hex)) return hex;
   }
   return '#7C8794';
+}
+// Màu ngẫu nhiên khác với màu các block đang có trong ngày
+function dayColor() {
+  const used = new Set(list().map((b) => bcolor(b).toUpperCase()));
+  const free = RANDOM_POOL.filter((p) => !used.has(p));
+  return free.length ? free[Math.floor(Math.random() * free.length)] : randomHex(used);
 }
 normalize();
 
@@ -317,7 +362,7 @@ function toast(msg, snap) {
 $('#toast').addEventListener('click', (e) => {
   if (!e.target.closest('#undo') || !toastSnap) return;
   state = JSON.parse(toastSnap); normalize(); flush(); toastSnap = null;
-  ui.sel = null; ui.editing = false; ui.detail = null;
+  ui.sel = null; ui.mode = null; ui.detail = null; closeDlg(false);
   $('#toast').classList.remove('show', 'undo'); render();
 });
 
@@ -327,16 +372,10 @@ function applyRaw(b, raw) {
   const tags = [];
   raw.replace(TAGRE, (m, n) => { const k = normTag(n); if (k && tags.indexOf(k) < 0) tags.push(k); return ''; });
   tags.forEach((n) => { if (!findTag(n)) state.tags.push({ name: n, color: unusedColor() }); });
+  const added = tags.filter((t) => b.tags.indexOf(t) < 0);
   b.t = raw.replace(TAGRE, '').replace(/\s+/g, ' ').trim();
   b.tags = tags;
-  save();
-}
-function commitEdit() {
-  if (!ui.editing) return;
-  const i = $('#inl'), b = ui.sel && findB(ui.sel);
-  if (b && i) applyRaw(b, i.value);
-  ui.editing = false;
-  const s = $('#sugg'); if (s) s.classList.remove('show');
+  if (added.length) b.color = findTag(added[0]).color; // gắn tag mới → block đổi sang màu tag
 }
 function tokenAt(inp) {
   const pos = inp.selectionStart == null ? inp.value.length : inp.selectionStart;
@@ -346,12 +385,13 @@ function tokenAt(inp) {
 function updateSugg(inp) {
   const box = inp.id === 'inl' ? $('#sugg') : $('#dsugg'); if (!box) return;
   const tk = tokenAt(inp);
-  if (!tk) { box.classList.remove('show'); box.innerHTML = ''; return; }
+  if (!tk) { box.classList.remove('show'); box.innerHTML = ''; placeDlg(); return; }
   const q = normTag(tk.q);
   const hits = state.tags.filter((t) => t.name.indexOf(q) === 0).slice(0, 8);
   let html = hits.map((t) => '<button type="button" data-sg="' + esc(t.name) + '"><i style="background:' + t.color + '"></i>#' + esc(t.name) + '</button>').join('');
   if (q && !findTag(q)) html += '<button type="button" data-sg="' + esc(q) + '">' + esc(L().create(q)) + '</button>';
   box.innerHTML = html; box.classList.toggle('show', !!html);
+  placeDlg();
 }
 function pickSugg(name) {
   const inp = document.activeElement && (document.activeElement.id === 'inl' || document.activeElement.id === 'dname') ? document.activeElement : ($('#inl') || $('#dname'));
@@ -361,8 +401,70 @@ function pickSugg(name) {
   inp.value = v.slice(0, tk.start) + ins + v.slice(tk.end).replace(/^\S*\s?/, '');
   const p = tk.start + ins.length; try { inp.setSelectionRange(p, p); } catch (e) {}
   inp.focus({ preventScroll: true });
+  liveName(inp);
   updateSugg(inp);
 }
+function liveName(inp) {
+  if (inp.id !== 'inl' || !ui.sel) return;
+  const b = findB(ui.sel); if (!b) return;
+  b.t = inp.value.replace(TAGRE, '').replace(/\s+/g, ' ').trim();
+  save(); render();
+}
+
+// ---------- Hộp sửa nhanh (nằm ngay trên bàn phím) ----------
+function openDlg(id) {
+  ui.sel = id; ui.mode = 'edit'; typed = false;
+  render(); renderDlg();
+  const g = $('.grid'), cell = g && g.querySelector('.b[data-id="' + id + '"]');
+  if (g && cell) g.scrollTop = Math.max(0, cell.closest('.row').offsetTop - 8);
+}
+function renderDlg() {
+  const b = ui.mode === 'edit' && ui.sel && findB(ui.sel);
+  if (!b) { dlg.classList.remove('show'); dlg.innerHTML = ''; return; }
+  const T = L(), base = bcolor(b);
+  const pal = PALETTE.map((p) => '<button type="button" data-d="color" data-c="' + p + '" class="' + (base.toUpperCase() === p ? 'pick' : '') + '" style="background:' + p + '" aria-label="' + p + '"></button>').join('');
+  const cats = state.cats.map((c) => '<button type="button" data-d="cat" data-c="' + c.id + '" class="cat' + (b.c === c.id ? ' on' : '') + '"><i style="background:' + c.color + '"></i>' + esc(c.name) + '</button>').join('');
+  dlg.innerHTML = '<div class="sugg" id="sugg"></div>' +
+    '<div class="drow"><input id="inl" value="' + esc(rawOf(b)) + '" placeholder="' + T.ph + '" enterkeyhint="done" autocomplete="off" autocapitalize="off" aria-label="' + T.name + '"><button type="button" data-d="done">' + T.done + '</button></div>' +
+    '<div class="dl"><span>' + T.color + '</span><span>' + fmt(b.s) + '–' + fmt(b.e) + '</span></div><div class="g g8 pal">' + pal + '</div>' +
+    '<div class="dl"><span>' + T.cat + '</span></div><div class="g g3">' + cats + '</div>' +
+    '<div class="g g2"><button type="button" data-d="more">' + T.more + '</button><button type="button" data-d="del" class="danger">' + T.delBlock + '</button></div>';
+  dlg.classList.add('show');
+  placeDlg();
+}
+function placeDlg() {
+  if (!dlg.classList.contains('show')) return;
+  const vv = window.visualViewport;
+  const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+  dlg.style.top = Math.max(0, bottom - dlg.offsetHeight) + 'px';
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', placeDlg); visualViewport.addEventListener('scroll', placeDlg); }
+function closeDlg(commit) {
+  if (ui.mode === 'edit') {
+    const i = $('#inl'), b = ui.sel && findB(ui.sel);
+    if (commit && b && i) { applyRaw(b, i.value); setList(list()); }
+    if (document.activeElement && document.activeElement.id === 'inl') document.activeElement.blur();
+    ui.sel = null; ui.mode = null;
+  }
+  dlg.classList.remove('show'); dlg.innerHTML = '';
+}
+function focusInl() { const i = $('#inl'); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} typed = false; setTimeout(placeDlg, 50); setTimeout(placeDlg, 350); } }
+dlg.addEventListener('touchstart', (e) => { if (e.target.closest('button')) e.preventDefault(); }, { passive: false });
+dlg.addEventListener('pointerdown', (e) => {
+  const sg = e.target.closest('[data-sg]');
+  if (sg) { e.preventDefault(); pickSugg(sg.dataset.sg); return; }
+  const btn = e.target.closest('[data-d]'); if (!btn) return;
+  e.preventDefault();
+  const b = ui.sel && findB(ui.sel); if (!b) { closeDlg(false); render(); return; }
+  const d = btn.dataset.d;
+  if (d === 'done') { closeDlg(true); render(); }
+  else if (d === 'color') { b.color = btn.dataset.c; save(); dlg.querySelectorAll('.pal button').forEach((x) => x.classList.toggle('pick', x === btn)); render(); }
+  else if (d === 'cat') { b.c = btn.dataset.c; save(); dlg.querySelectorAll('[data-d=cat]').forEach((x) => x.classList.toggle('on', x === btn)); render(); }
+  else if (d === 'more') { const id = b.id; closeDlg(true); openDetail(id); }
+  else if (d === 'del') { const snap = snapshot(); const id = b.id; closeDlg(false); setList(list().filter((x) => x.id !== id)); render(); toast(L().deleted, snap); }
+});
+dlg.addEventListener('input', (e) => { if (e.target.id === 'inl') { typed = true; updateSugg(e.target); liveName(e.target); } });
+dlg.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'inl') { e.preventDefault(); closeDlg(true); render(); } });
 
 // ---------- Xử lý chồng giờ ----------
 function resolve(Lst, b, oldS) {
@@ -384,32 +486,32 @@ function commitChange(id, ns, ne) {
   const Lst = list(); const b0 = Lst.find((x) => x.id === id); if (!b0) return;
   const snap = snapshot();
   const b = Object.assign({}, b0, { s: ns, e: ne });
-  if (ns < b0.s || ne > b0.e) { const r = resolve(Lst, b, b0.s); setList(r.out); if (r.removed) toast(L().removedN(r.removed), snap); }
-  else setList(Lst.map((x) => (x.id === id ? b : x)));
+  let merged;
+  if (ns < b0.s || ne > b0.e) { const r = resolve(Lst, b, b0.s); merged = setList(r.out); if (r.removed) toast(L().removedN(r.removed), snap); }
+  else merged = setList(Lst.map((x) => (x.id === id ? b : x)));
+  if (merged) toast(L().merged, snap);
 }
 function createBlock(s, e) {
   s = clamp(s, 0, 1430); e = clamp(e, s + 10, 1440);
   const snap = snapshot();
-  const c = ui.lastCat && state.cats.some((x) => x.id === ui.lastCat) ? ui.lastCat : state.cats[0].id;
-  const b = { id: uid(), s, e, c, t: '', tags: ui.tag !== 'all' ? [ui.tag] : [] };
+  const b = { id: uid(), s, e, c: state.cats[0].id, t: '', tags: [], color: dayColor() };
   const r = resolve(list().concat(b), b, s); setList(r.out);
   if (r.removed) toast(L().removedN(r.removed), snap);
-  ui.sel = b.id; ui.editing = true;
-  render(); focusInl();
+  render();
 }
-function eraseCell(id, t) {
+// Chỉ xoá được ô đầu hoặc ô cuối của block (không tách block làm hai)
+function eraseEdge(id, t) {
   const Lst = list(), b = Lst.find((x) => x.id === id); if (!b || t == null) return;
-  const snap = snapshot();
   let out;
   if (b.e - b.s <= 10) out = Lst.filter((x) => x.id !== id);
-  else if (t <= b.s) out = Lst.map((x) => (x.id === id ? Object.assign({}, x, { s: b.s + 10 }) : x));
-  else if (t + 10 >= b.e) out = Lst.map((x) => (x.id === id ? Object.assign({}, x, { e: b.e - 10 }) : x));
-  else { const b2 = Object.assign({}, b, { id: uid(), s: t + 10, tags: b.tags.slice() }); out = Lst.map((x) => (x.id === id ? Object.assign({}, x, { e: t }) : x)).concat(b2); }
+  else if (t === b.s) out = Lst.map((x) => (x.id === id ? Object.assign({}, x, { s: b.s + 10 }) : x));
+  else if (t + 10 === b.e) out = Lst.map((x) => (x.id === id ? Object.assign({}, x, { e: b.e - 10 }) : x));
+  else return;
+  const snap = snapshot();
   setList(out);
-  if (ui.sel === id && !out.some((x) => x.id === id)) ui.sel = null;
+  if (ui.sel === id && !list().some((x) => x.id === id)) { ui.sel = null; ui.mode = null; }
   render(); toast(L().erased, snap);
 }
-function focusInl() { const i = $('#inl'); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) {} typed = false; } }
 
 // ---------- Khung chung ----------
 function weekBar() {
@@ -422,6 +524,21 @@ function navHTML() {
 }
 const wdOf = (d) => L().wd[(d.getDay() + 6) % 7];
 
+// Vùng chữ nhật lớn nhất trong khối để đặt tên block vào giữa
+function labelRect(s, e, h0) {
+  const vs = Math.max(s, h0 * 60); if (e <= vs) return null;
+  const rs = Math.floor(vs / 60), re = Math.floor((e - 1) / 60);
+  if (rs === re) return { c: (vs % 60) / 10, w: (e - vs) / 10, r: rs - h0, h: 1 };
+  const cand = [];
+  const c0 = (vs % 60) / 10, endc = (e - re * 60) / 10;
+  cand.push({ c: c0, w: 6 - c0, r: rs - h0, h: 1 });
+  cand.push({ c: 0, w: endc, r: re - h0, h: 1 });
+  const ff = c0 === 0 ? rs : rs + 1, lf = endc === 6 ? re : re - 1;
+  if (ff <= lf) cand.push({ c: 0, w: 6, r: ff - h0, h: lf - ff + 1 });
+  if (re === rs + 1 && endc > c0) cand.push({ c: c0, w: endc - c0, r: rs - h0, h: 2 });
+  return cand.reduce((a, b) => (b.w * b.h * (b.h > 1 ? 1.15 : 1) > a.w * a.h * (a.h > 1 ? 1.15 : 1) ? b : a));
+}
+
 // ---------- NGÀY ----------
 function dayView() {
   const T = L(), mon = monday(ui.date), todayK = dkey(new Date()), selK = dkey(ui.date);
@@ -433,31 +550,47 @@ function dayView() {
   if (ui.override) { const o = ui.override; const Lx = L0.map((b) => (b.id === o.id ? Object.assign({}, b, { s: o.s, e: o.e }) : b)); ordered = [Lx.find((b) => b.id === o.id)].concat(Lx.filter((b) => b.id !== o.id)); }
   const isToday = selK === todayK; const nw = new Date(); const nm = nw.getHours() * 60 + nw.getMinutes();
   const at = (t) => ordered.find((x) => t >= x.s && t < x.e);
+  const h0 = state.settings.night ? 0 : 6;
   let rows = '';
-  for (let h = state.settings.night ? 0 : 6; h < 24; h++) {
-    let cells = '', i = 0, hasInput = false;
+  for (let h = h0; h < 24; h++) {
+    let cells = '', i = 0;
     while (i < 6) {
       const t = h * 60 + i * 10, b = at(t);
       if (!b) { const pv = ui.preview && t >= ui.preview.s && t < ui.preview.e; cells += '<div class="e' + (pv ? ' pv' : '') + '" data-t="' + t + '"></div>'; i++; continue; }
       let span = 1;
       while (i + span < 6 && at(h * 60 + (i + span) * 10) === b) span++;
-      const base = bcolor(b), bg = tint(base), fg = deep(base);
+      const base = bcolor(b), bg = tint(base);
       const first = t === b.s, last = h * 60 + (i + span) * 10 >= b.e;
       const isSel = ui.sel === b.id, dim = ui.tag !== 'all' && b.tags.indexOf(ui.tag) < 0;
       let inner = '';
-      if (first && isSel && ui.editing && !ui.override) { inner = '<input id="inl" value="' + esc(rawOf(b)) + '" placeholder="' + T.ph + '" enterkeyhint="done" autocomplete="off" autocapitalize="off" aria-label="' + T.name + '">'; hasInput = true; }
-      else if (first) inner = esc(b.t || (b.tags.length ? '#' + b.tags[0] : T.untitled));
-      if (isSel && first) inner += '<span class="h start" data-h="start" style="background:' + base + '"></span>';
-      if (isSel && last) inner += '<span class="h end" data-h="end" style="background:' + base + '"></span>';
-      cells += '<div class="b' + (isSel ? ' sel' : '') + '" data-id="' + b.id + '" data-s="' + t + '" data-span="' + span + '" style="grid-column:span ' + span + ';background:' + bg + ';color:' + fg + ';border-right:1px solid ' + (last ? 'var(--line)' : bg) + ';' + (isSel ? 'box-shadow:inset 0 0 0 2px ' + base + ';' : '') + (dim ? 'opacity:.22;' : '') + '">' + inner + '</div>';
+      if (isSel && ui.mode === 'handles' && first) inner += '<span class="h start" data-h="start" style="background:' + base + '"></span>';
+      if (isSel && ui.mode === 'handles' && last) inner += '<span class="h end" data-h="end" style="background:' + base + '"></span>';
+      cells += '<div class="b' + (isSel ? ' sel' : '') + '" data-id="' + b.id + '" data-s="' + t + '" data-span="' + span + '" style="grid-column:span ' + span + ';background:' + bg + ';border-right:1px solid ' + (last ? 'var(--line)' : bg) + ';' + (isSel ? 'box-shadow:inset 0 0 0 2px ' + base + ';' : '') + (dim ? 'opacity:.22;' : '') + '">' + inner + '</div>';
       i += span;
     }
     const here = isToday && Math.floor(nm / 60) === h;
     if (here) cells += '<div class="nowl" style="left:' + ((nm % 60) / 60 * 100) + '%"></div>';
-    rows += '<div class="row' + (hasInput ? ' ed' : '') + '" data-h="' + h + '"><div class="hr' + (here ? ' now' : '') + '">' + pad(h) + '</div><div class="cells">' + cells + '</div>' + (hasInput ? '<div class="sugg" id="sugg"></div>' : '') + '</div>';
+    rows += '<div class="row" data-h="' + h + '"><div class="hr' + (here ? ' now' : '') + '">' + pad(h) + '</div><div class="cells">' + cells + '</div></div>';
   }
+  // Lớp chữ: tên block canh giữa vùng lớn nhất của khối
+  let labels = '';
+  ordered.forEach((b) => {
+    const R = labelRect(b.s, b.e, h0); if (!R) return;
+    const base = bcolor(b), dim = ui.tag !== 'all' && b.tags.indexOf(ui.tag) < 0;
+    const isSel = ui.sel === b.id;
+    const pos = 'left:calc(36px + (100% - 36px) * ' + (R.c / 6) + ');width:calc((100% - 36px) * ' + (R.w / 6) + ');top:calc(var(--rowH) * ' + R.r + ');height:calc(var(--rowH) * ' + R.h + ' - 1px);';
+    if (b.t) labels += '<div class="lbl-l" data-fit="1" style="' + pos + 'color:' + deep(base) + ';' + (dim ? 'opacity:.22;' : '') + (isSel && ui.mode === 'handles' ? 'opacity:.35;' : '') + '"><span>' + esc(b.t) + '</span></div>';
+    if (isSel && ui.mode === 'handles') labels += '<span class="mv" data-mv="1" style="left:calc(36px + (100% - 36px) * ' + ((R.c + R.w / 2) / 6) + ');top:calc(var(--rowH) * ' + (R.r + R.h / 2) + ' - 0.5px);background:' + base + '" aria-label="move"></span>';
+  });
   const hint = !L0.length && !ui.sel ? '<div class="hint">' + T.hint + '</div>' : '';
-  return '<div class="view day">' + weekBar() + '<div class="bar days" data-swipe="day">' + days + '</div><div class="chips" data-keep="chips">' + chips + '</div>' + head + '<div class="grid" data-keep="grid" style="' + (hint ? 'padding-bottom:64px' : (ui.editing ? 'padding-bottom:132px' : '')) + '">' + rows + '</div>' + hint + '</div>';
+  const padB = hint ? 'padding-bottom:64px' : (ui.mode === 'edit' ? 'padding-bottom:70vh' : '');
+  return '<div class="view day">' + weekBar() + '<div class="bar days" data-swipe="day">' + days + '</div><div class="chips" data-keep="chips">' + chips + '</div>' + head + '<div class="grid" data-keep="grid" style="' + padB + '"><div class="gin">' + rows + labels + '</div></div>' + hint + '</div>';
+}
+function fitLabels() {
+  document.querySelectorAll('.lbl-l[data-fit]').forEach((el) => {
+    let fs = 13; el.style.fontSize = fs + 'px';
+    while (fs > 7 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+  });
 }
 
 // ---------- CHI TIẾT ----------
@@ -466,12 +599,14 @@ function detailView() {
   if (!b) { ui.detail = null; return VIEWS[ui.view]() + navHTML(); }
   const base = bcolor(b);
   const timeRow = (label, edge, val) => '<div class="prop"><span class="k">' + label + '</span><div class="g g5"><button data-a="dt" data-edge="' + edge + '" data-d="-30">−30</button><button data-a="dt" data-edge="' + edge + '" data-d="-10">−10</button><span class="tv">' + fmt(val) + '</span><button data-a="dt" data-edge="' + edge + '" data-d="10">+10</button><button data-a="dt" data-edge="' + edge + '" data-d="30">+30</button></div></div>';
-  const cats = state.cats.map((c) => { const on = b.c === c.id; return '<button data-a="dcat" data-c="' + c.id + '" class="cat" style="' + (on ? 'background:' + tint(c.color) + ';color:' + deep(c.color) + ';box-shadow:inset 0 0 0 2px ' + c.color : '') + '"><i style="background:' + c.color + '"></i>' + esc(c.name) + '</button>'; }).join('');
+  const pal = PALETTE.map((p) => '<button data-a="dcolor" data-c="' + p + '" class="' + (base.toUpperCase() === p ? 'pick' : '') + '" style="background:' + p + '" aria-label="' + p + '"></button>').join('');
+  const cats = state.cats.map((c) => '<button data-a="dcat" data-c="' + c.id + '" class="cat' + (b.c === c.id ? ' on' : '') + '"><i style="background:' + c.color + '"></i>' + esc(c.name) + '</button>').join('');
   const tags = state.tags.map((t) => '<button data-a="dtag" data-t="' + esc(t.name) + '" class="tg ' + (b.tags.indexOf(t.name) >= 0 ? 'on' : '') + '"><i style="background:' + t.color + '"></i>#' + esc(t.name) + '</button>').join('') + '<button data-a="newtag" class="muted">' + T.newTag + '</button>';
   return '<div class="view"><div class="title3"><button data-a="dcancel">' + T.cancel + '</button><h1>' + T.detail + '</h1><button class="dark" data-a="ddone">' + T.done + '</button></div><div class="scroll" data-keep="dscroll">' +
     '<div class="rel"><label class="prop" style="box-shadow:inset 4px 0 0 ' + base + '"><span class="k">' + T.name + '</span><input id="dname" value="' + esc(rawOf(b)) + '" placeholder="' + T.ph + '" enterkeyhint="done" autocomplete="off" autocapitalize="off"></label><div class="sugg" id="dsugg"></div></div>' +
     '<div class="prop"><span class="k">' + T.date + '</span><span class="v">' + wdOf(ui.date) + ' ' + dm(ui.date) + ' · ' + fmt(b.s) + '–' + fmt(b.e) + ' · ' + hm(b.e - b.s) + '</span></div>' +
     timeRow(T.start, 'start', b.s) + timeRow(T.end, 'end', b.e) +
+    '<div class="prop"><span class="k">' + T.color + '</span><div class="g g8 pal">' + pal + '</div></div>' +
     '<div class="prop"><span class="k">' + T.cat + '</span><div class="g g2">' + cats + '</div></div>' +
     '<div class="prop"><span class="k">' + T.tag + '</span><div class="g g3">' + tags + '</div></div>' +
     (ui.newTag ? '<div class="inrow"><input id="newtag" placeholder="' + T.tagPh + '" autocomplete="off" autocapitalize="off" enterkeyhint="done"><button data-a="addtag">' + T.add + '</button></div>' : '') +
@@ -597,64 +732,69 @@ function render() {
   document.querySelectorAll('[data-keep]').forEach((el) => { const k = keep[el.dataset.keep]; if (k) { el.scrollLeft = k[0]; el.scrollTop = k[1]; } });
   const g = $('.grid');
   if (g) {
-    const h = Math.floor((g.clientHeight - (state.settings.night ? 0 : 0)) / 18);
-    const rh = Math.max(26, h) + 'px';
-    if (app.style.getPropertyValue('--rowH') !== rh) app.style.setProperty('--rowH', rh);
+    const rh = Math.max(26, Math.floor(g.clientHeight / 18)) + 'px';
+    if (ui.mode !== 'edit' && app.style.getPropertyValue('--rowH') !== rh) app.style.setProperty('--rowH', rh);
     if (!ui.scrolledNow) { ui.scrolledNow = true; const r = g.querySelector('.hr.now'); if (r && state.settings.night) g.scrollTop = r.parentNode.offsetTop - g.clientHeight / 3; }
+    fitLabels();
   }
 }
-window.addEventListener('resize', () => { if (!(document.activeElement && document.activeElement.tagName === 'INPUT')) render(); });
+window.addEventListener('resize', () => { if (!(document.activeElement && document.activeElement.tagName === 'INPUT')) render(); placeDlg(); });
 
 // ---------- Thao tác chạm ----------
-let drag = null, swipe = null, suppress = false;
+// Chạm ô trống: tạo block · chạm ô đầu/cuối block: xoá 10 phút · giữ 0.8s: hộp sửa · chạm 2 lần: chấm kéo giãn + chấm di chuyển
+let drag = null, swipe = null, suppress = false, lastTap = { id: null, t: 0 }, pendingErase = null, pendingFn = null;
 const suppressClick = () => { suppress = true; setTimeout(() => { suppress = false; }, 600); };
 function timeAt(x, y) {
-  const el = document.elementFromPoint(x, y); if (!el) return null;
-  const e = el.closest('.e[data-t]'); if (e) return +e.dataset.t;
-  const b = el.closest('.b[data-s]');
-  if (b) { const r = b.getBoundingClientRect(), span = +b.dataset.span; const k = clamp(Math.floor((x - r.left) / r.width * span), 0, span - 1); return +b.dataset.s + k * 10; }
-  const row = el.closest('.row[data-h]'); if (row) return +row.dataset.h * 60;
+  const els = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [document.elementFromPoint(x, y)];
+  for (const el of els) {
+    if (!el || !el.closest) continue;
+    const e = el.closest('.e[data-t]'); if (e) return +e.dataset.t;
+    const b = el.closest('.b[data-s]');
+    if (b) { const r = b.getBoundingClientRect(), span = +b.dataset.span; const k = clamp(Math.floor((x - r.left) / r.width * span), 0, span - 1); return +b.dataset.s + k * 10; }
+    const row = el.closest('.row[data-h]'); if (row) return +row.dataset.h * 60;
+  }
   return null;
 }
-function selectBlock(id) { ui.sel = id; ui.editing = true; render(); }
 
 app.addEventListener('pointerdown', (e) => {
   suppress = false;
   const sg = e.target.closest('[data-sg]');
   if (sg) { e.preventDefault(); pickSugg(sg.dataset.sg); suppressClick(); return; }
+  if (ui.mode === 'edit') { closeDlg(true); render(); suppressClick(); drag = null; return; }
   const sw = e.target.closest('[data-swipe]');
   if (sw) swipe = { kind: sw.dataset.swipe, x: e.clientX, y: e.clientY };
   if (ui.view !== 'day' || ui.detail) return;
-  if (e.target.closest('#inl')) return;
   const h = e.target.closest('.h[data-h]');
   if (h && ui.sel) {
-    commitEdit();
     const b = findB(ui.sel); if (!b) return;
-    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     drag = { type: 'resize', edge: h.dataset.h, id: b.id, s: b.s, e: b.e, active: true };
-    e.preventDefault();
-    return;
+    e.preventDefault(); return;
+  }
+  if (e.target.closest('[data-mv]') && ui.sel) {
+    const b = findB(ui.sel); if (!b) return;
+    drag = { type: 'move', id: b.id, s: b.s, e: b.e, t0: timeAt(e.clientX, e.clientY), active: true };
+    e.preventDefault(); return;
   }
   const bl = e.target.closest('.b[data-id]');
   if (bl) {
     const id = bl.dataset.id, t = timeAt(e.clientX, e.clientY);
     drag = { type: 'press', id, t, x: e.clientX, y: e.clientY, long: false };
-    drag.timer = setTimeout(() => { if (drag && drag.type === 'press') { drag.long = true; commitEdit(); selectBlock(id); if (navigator.vibrate) navigator.vibrate(8); } }, 420);
+    drag.timer = setTimeout(() => { if (drag && drag.type === 'press') { drag.long = true; clearTimeout(pendingErase); pendingErase = null; pendingFn = null; openDlg(id); if (navigator.vibrate) navigator.vibrate(10); } }, 800);
     return;
   }
   const c = e.target.closest('.e[data-t]');
   if (c) {
     const t = +c.dataset.t;
     drag = { type: 'create', t0: t, t1: t, active: false, x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse' };
-    if (!ui.sel) drag.timer = setTimeout(() => { if (drag && drag.type === 'create') { drag.active = true; ui.preview = { s: t, e: t + 10 }; render(); if (navigator.vibrate) navigator.vibrate(8); } }, 280);
+    if (!ui.sel) drag.timer = setTimeout(() => { if (drag && drag.type === 'create') { drag.active = true; ui.preview = { s: t, e: t + 10 }; render(); if (navigator.vibrate) navigator.vibrate(8); } }, 300);
   }
 });
 
 window.addEventListener('pointermove', (e) => {
   if (!drag) return;
-  const moved = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
-  if (drag.type === 'press') { if (!drag.long && moved > 8) { clearTimeout(drag.timer); drag = null; } return; }
+  if (drag.type === 'press') { if (!drag.long && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) { clearTimeout(drag.timer); drag = null; } return; }
   if (drag.type === 'create' && !drag.active) {
+    const moved = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
     if (drag.mouse && !ui.sel && moved > 6) { clearTimeout(drag.timer); drag.active = true; }
     else if (moved > 8) { clearTimeout(drag.timer); drag = null; return; }
     else return;
@@ -664,6 +804,11 @@ window.addEventListener('pointermove', (e) => {
   if (drag.type === 'create') {
     if (t === drag.t1 && ui.preview) return;
     drag.t1 = t; ui.preview = { s: Math.min(drag.t0, t), e: Math.max(drag.t0, t) + 10 }; render();
+  } else if (drag.type === 'move') {
+    if (drag.t0 == null) { drag.t0 = t; return; }
+    const len = drag.e - drag.s, ns = clamp(drag.s + (t - drag.t0), 0, 1440 - len);
+    if (ui.override && ui.override.s === ns) return;
+    ui.override = { id: drag.id, s: ns, e: ns + len }; render();
   } else {
     let ns = drag.s, ne = drag.e;
     if (drag.edge === 'end') ne = clamp(t + 10, drag.s + 10, 1440); else ns = clamp(t, 0, drag.e - 10);
@@ -677,8 +822,7 @@ function endDrag(e, cancelled) {
     const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
       const d = dx < 0 ? 1 : -1;
-      commitEdit();
-      ui.date = addDays(ui.date, swipe.kind === 'week' ? d * 7 : d); ui.sel = null;
+      ui.date = addDays(ui.date, swipe.kind === 'week' ? d * 7 : d); ui.sel = null; ui.mode = null;
       swipe = null; if (drag) { clearTimeout(drag.timer); drag = null; } suppressClick(); render(); return;
     }
   }
@@ -687,19 +831,25 @@ function endDrag(e, cancelled) {
   clearTimeout(drag.timer);
   const d = drag; drag = null;
   if (cancelled) { ui.preview = null; ui.override = null; render(); return; }
+  suppressClick();
   if (d.type === 'press') {
-    suppressClick();
     if (d.long) { focusInl(); return; }
-    if (ui.sel === d.id) { commitEdit(); openDetail(d.id); return; }
-    commitEdit(); ui.sel = null;
-    eraseCell(d.id, d.t);
+    const now = Date.now();
+    if (lastTap.id === d.id && now - lastTap.t < 320) {   // chạm 2 lần → chấm kéo giãn / di chuyển
+      clearTimeout(pendingErase); pendingErase = null; pendingFn = null; lastTap = { id: null, t: 0 };
+      ui.sel = d.id; ui.mode = 'handles'; render(); return;
+    }
+    lastTap = { id: d.id, t: now };
+    if (ui.sel === d.id) return;
+    if (ui.sel) { ui.sel = null; ui.mode = null; render(); }
+    if (pendingErase && pendingFn) { clearTimeout(pendingErase); pendingFn(); }
+    pendingFn = () => { pendingErase = null; pendingFn = null; eraseEdge(d.id, d.t); };
+    pendingErase = setTimeout(pendingFn, 320);
   } else if (d.type === 'create') {
-    suppressClick();
-    if (d.active) { const p = ui.preview || { s: d.t0, e: d.t0 + 10 }; ui.preview = null; commitEdit(); createBlock(p.s, p.e); }
-    else if (ui.sel) { commitEdit(); ui.sel = null; render(); }
+    if (d.active) { const p = ui.preview || { s: d.t0, e: d.t0 + 10 }; ui.preview = null; createBlock(p.s, p.e); }
+    else if (ui.sel) { ui.sel = null; ui.mode = null; render(); }
     else createBlock(d.t0, d.t0 + 10);
   } else {
-    suppressClick();
     const o = ui.override; ui.override = null;
     if (o) commitChange(o.id, o.s, o.e);
     render();
@@ -710,16 +860,15 @@ window.addEventListener('pointercancel', (e) => endDrag(e, true));
 document.addEventListener('touchmove', (e) => { if (drag && (drag.active || drag.long)) e.preventDefault(); }, { passive: false });
 
 function openDetail(id) {
-  commitEdit();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  ui.detail = { id, snap: JSON.stringify(state), key: dkey(ui.date) }; ui.newTag = false; render();
+  ui.detail = { id, snap: JSON.stringify(state), key: dkey(ui.date) }; ui.newTag = false; ui.sel = null; ui.mode = null; render();
 }
 function addTag(fromDetail) {
   const i = $('#newtag'); if (!i) return;
   const v = normTag(i.value).replace(/\s+/g, '-');
   if (!v) { ui.newTag = false; render(); return; }
   if (!findTag(v)) state.tags.push({ name: v, color: unusedColor() });
-  if (fromDetail && ui.detail) { const b = findB(ui.detail.id); if (b && b.tags.indexOf(v) < 0) b.tags.push(v); }
+  if (fromDetail && ui.detail) { const b = findB(ui.detail.id); if (b && b.tags.indexOf(v) < 0) { b.tags.push(v); b.color = findTag(v).color; } }
   else { ui.pick = { type: 'tag', i: state.tags.findIndex((t) => t.name === v) }; }
   ui.newTag = false; save(); render();
 }
@@ -727,7 +876,7 @@ function saveTpl() {
   const i = $('#tplname'); const Lst = list();
   if (!Lst.length) { toast(L().dayEmpty); ui.newTpl = false; render(); return; }
   const name = (i && i.value.trim()) || L().tplWord + ' ' + dm(ui.date);
-  state.templates.push({ id: uid(), name, blocks: Lst.map((b) => ({ s: b.s, e: b.e, c: b.c, t: b.t, tags: b.tags.slice() })) });
+  state.templates.push({ id: uid(), name, blocks: Lst.map((b) => ({ s: b.s, e: b.e, c: b.c, t: b.t, tags: b.tags.slice(), color: b.color })) });
   ui.tplSel = state.templates.length - 1; ui.newTpl = false; save(); render(); toast(L().tplSaved(name));
 }
 function renameTag(oldN, raw) {
@@ -754,7 +903,7 @@ $('#imp').addEventListener('change', (e) => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = () => {
-    try { const d = JSON.parse(r.result); if (!d || !Array.isArray(d.cats) || !d.blocks) throw 0; state = d; normalize(); flush(); ui.sel = null; ui.pick = { type: 'cat', i: 0 }; render(); toast(L().imported); }
+    try { const d = JSON.parse(r.result); if (!d || !Array.isArray(d.cats) || !d.blocks) throw 0; state = d; normalize(); flush(); ui.sel = null; ui.mode = null; ui.pick = { type: 'cat', i: 0 }; render(); toast(L().imported); }
     catch (err) { toast(L().badFile); }
     e.target.value = '';
   };
@@ -796,32 +945,33 @@ $('#fontimp').addEventListener('change', async (e) => {
 
 // ---------- Hành động ----------
 const A = {
-  tab: (el) => { commitEdit(); ui.view = el.dataset.v; ui.sel = null; ui.newTag = false; ui.newTpl = false; render(); },
-  settings: () => { commitEdit(); ui.prevView = ui.view === 'settings' ? ui.prevView : ui.view; ui.view = 'settings'; ui.sel = null; render(); },
+  tab: (el) => { ui.view = el.dataset.v; ui.sel = null; ui.mode = null; ui.newTag = false; ui.newTpl = false; render(); },
+  settings: () => { ui.prevView = ui.view === 'settings' ? ui.prevView : ui.view; ui.view = 'settings'; ui.sel = null; ui.mode = null; render(); },
   closeset: () => { ui.view = ui.prevView || 'day'; render(); },
-  wk: (el) => { commitEdit(); ui.date = addDays(ui.date, 7 * +el.dataset.d); ui.sel = null; render(); },
-  day: (el) => { commitEdit(); ui.date = addDays(monday(ui.date), +el.dataset.k); ui.sel = null; render(); },
-  tag: (el) => { commitEdit(); ui.tag = el.dataset.t; render(); },
+  wk: (el) => { ui.date = addDays(ui.date, 7 * +el.dataset.d); ui.sel = null; ui.mode = null; render(); },
+  day: (el) => { ui.date = addDays(monday(ui.date), +el.dataset.k); ui.sel = null; ui.mode = null; render(); },
+  tag: (el) => { ui.tag = el.dataset.t; render(); },
   lang: (el) => { state.settings.lang = el.dataset.v; save(); render(); },
   nightset: (el) => { state.settings.night = el.dataset.v === '1'; save(); render(); },
   mode: (el) => { state.settings.mode = el.dataset.v; save(); render(); },
   fontimp: () => $('#fontimp').click(),
   fontclear: async () => { try { await idbClear(); } catch (e) {} fontNames = []; document.documentElement.classList.remove('uf'); render(); toast(L().fontCleared); },
   dt: (el) => { const b = findB(ui.detail.id); if (!b) return; const d = +el.dataset.d; if (el.dataset.edge === 'start') commitChange(b.id, clamp(b.s + d, 0, b.e - 10), b.e); else commitChange(b.id, b.s, clamp(b.e + d, b.s + 10, 1440)); render(); },
-  dcat: (el) => { const b = findB(ui.detail.id); if (!b) return; b.c = el.dataset.c; ui.lastCat = b.c; save(); render(); },
-  dtag: (el) => { const b = findB(ui.detail.id); if (!b) return; const t = el.dataset.t, k = b.tags.indexOf(t); if (k >= 0) b.tags.splice(k, 1); else b.tags.push(t); save(); render(); },
+  dcolor: (el) => { const b = findB(ui.detail.id); if (!b) return; b.color = el.dataset.c; save(); render(); },
+  dcat: (el) => { const b = findB(ui.detail.id); if (!b) return; b.c = el.dataset.c; save(); render(); },
+  dtag: (el) => { const b = findB(ui.detail.id); if (!b) return; const t = el.dataset.t, k = b.tags.indexOf(t); if (k >= 0) b.tags.splice(k, 1); else { b.tags.push(t); b.color = findTag(t).color; } save(); render(); },
   newtag: () => { ui.newTag = true; render(); const i = $('#newtag'); if (i) i.focus(); },
   newtag2: () => { ui.newTag = true; render(); const i = $('#newtag'); if (i) i.focus(); },
   addtag: () => addTag(!!ui.detail),
-  ddel: () => { const snap = ui.detail.snap; setList(list().filter((b) => b.id !== ui.detail.id)); ui.detail = null; ui.sel = null; render(); toast(L().deleted, snap); },
+  ddel: () => { const snap = ui.detail.snap; setList(list().filter((b) => b.id !== ui.detail.id)); ui.detail = null; render(); toast(L().deleted, snap); },
   dcancel: () => { state = JSON.parse(ui.detail.snap); normalize(); save(); ui.detail = null; ui.newTag = false; render(); },
-  ddone: () => { const i = $('#dname'); const b = findB(ui.detail.id); if (i && b) applyRaw(b, i.value); ui.detail = null; ui.newTag = false; render(); },
+  ddone: () => { const i = $('#dname'); const b = findB(ui.detail.id); if (i && b) applyRaw(b, i.value); setList(list()); ui.detail = null; ui.newTag = false; render(); },
   wcat: (el) => { ui.weekCat = el.dataset.c; render(); },
-  wday: (el) => { ui.date = addDays(monday(ui.date), +el.dataset.k); ui.view = 'day'; ui.sel = null; render(); },
+  wday: (el) => { ui.date = addDays(monday(ui.date), +el.dataset.k); ui.view = 'day'; ui.sel = null; ui.mode = null; render(); },
   smode: (el) => { ui.statsMode = el.dataset.m; render(); },
   tplsel: (el) => { ui.tplSel = +el.dataset.i; render(); },
   tpldel: (el) => { const snap = snapshot(); state.templates.splice(+el.dataset.i, 1); ui.tplSel = 0; save(); render(); toast(L().tplDeleted, snap); },
-  tplapply: () => { const t = state.templates[ui.tplSel]; if (!t) return; const snap = snapshot(); setList(t.blocks.map((b) => ({ id: uid(), s: b.s, e: b.e, c: state.cats.some((c) => c.id === b.c) ? b.c : state.cats[0].id, t: b.t, tags: b.tags.slice() }))); ui.view = 'day'; ui.sel = null; render(); toast(L().applied(t.name), snap); },
+  tplapply: () => { const t = state.templates[ui.tplSel]; if (!t) return; const snap = snapshot(); setList(t.blocks.map((b) => ({ id: uid(), s: b.s, e: b.e, c: state.cats.some((c) => c.id === b.c) ? b.c : state.cats[0].id, t: b.t, tags: b.tags.slice(), color: b.color }))); ui.view = 'day'; ui.sel = null; ui.mode = null; render(); toast(L().applied(t.name), snap); },
   newtpl: () => { ui.newTpl = true; render(); const i = $('#tplname'); if (i) i.focus(); },
   savetpl: () => saveTpl(),
   pick: (el, e) => { if (e.target.closest('input')) return; const type = el.dataset.type, i = +el.dataset.i; if (ui.pick.type === type && ui.pick.i === i) return; ui.pick = { type, i }; render(); },
@@ -853,21 +1003,20 @@ app.addEventListener('click', (e) => {
 });
 app.addEventListener('input', (e) => {
   const t = e.target;
-  if (t.id === 'inl' || t.id === 'dname') { typed = true; updateSugg(t); }
+  if (t.id === 'dname') { typed = true; updateSugg(t); }
   else if (t.id === 'catname') { state.cats[ui.pick.i].name = t.value; save(); }
 });
 document.addEventListener('selectionchange', () => { const a = document.activeElement; if (typed && a && (a.id === 'inl' || a.id === 'dname')) updateSugg(a); });
-app.addEventListener('focusin', (e) => { if (e.target.id === 'inl' || e.target.id === 'dname') typed = false; });
+document.addEventListener('focusin', (e) => { if (e.target.id === 'inl' || e.target.id === 'dname') typed = false; });
 app.addEventListener('change', (e) => {
   const t = e.target;
-  if (t.id === 'dname' && ui.detail) { const b = findB(ui.detail.id); if (b) applyRaw(b, t.value); }
+  if (t.id === 'dname' && ui.detail) { const b = findB(ui.detail.id); if (b) applyRaw(b, t.value); save(); }
   else if (t.id === 'tagname') { const old = state.tags[ui.pick.i] && state.tags[ui.pick.i].name; if (old) { renameTag(old, t.value); render(); } }
 });
 app.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return;
   const t = e.target;
-  if (t.id === 'inl') { e.preventDefault(); commitEdit(); ui.sel = null; t.blur(); render(); }
-  else if (t.id === 'dname') { e.preventDefault(); const b = findB(ui.detail.id); if (b) applyRaw(b, t.value); t.blur(); render(); }
+  if (t.id === 'dname') { e.preventDefault(); const b = findB(ui.detail.id); if (b) applyRaw(b, t.value); save(); t.blur(); render(); }
   else if (t.id === 'newtag') { e.preventDefault(); addTag(!!ui.detail); }
   else if (t.id === 'tplname') { e.preventDefault(); saveTpl(); }
   else if (t.id === 'catname') { e.preventDefault(); t.blur(); render(); }
@@ -876,7 +1025,7 @@ app.addEventListener('keydown', (e) => {
 
 setInterval(() => {
   const ae = document.activeElement;
-  if (!drag && !ui.detail && !ui.editing && (ui.view === 'day' || ui.view === 'week') && !(ae && ae.tagName === 'INPUT')) render();
+  if (!drag && !ui.detail && ui.mode !== 'edit' && (ui.view === 'day' || ui.view === 'week') && !(ae && ae.tagName === 'INPUT')) render();
 }, 30000);
 
 render();
