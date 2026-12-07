@@ -62,6 +62,9 @@ svg{display:block}
 .nowl::before{content:"";position:absolute;top:-1px;left:-3px;width:8px;height:8px;background:var(--red)}
 .lbl-l{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 5px;overflow:hidden;pointer-events:none;font-weight:600;line-height:1.15;overflow-wrap:anywhere;z-index:3}
 .lbl-l span{display:block;max-width:100%}
+.lbl-l.ed{pointer-events:auto;padding:0 4px}
+.lbl-l input{width:100%;height:100%;border:0;background:transparent;text-align:center;font-size:16px;font-weight:600;color:inherit;padding:0;min-width:0}
+.lbl-l input::placeholder{color:inherit;opacity:.55}
 .mv{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;z-index:7;touch-action:none;cursor:grab}
 .mv::before{content:"";position:absolute;top:-14px;left:-14px;right:-14px;bottom:-14px}
 .hint{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;background:var(--head);border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--mute);pointer-events:none}
@@ -159,13 +162,11 @@ nav.tabs svg{width:20px;height:20px}
 .sugg i{width:10px;height:10px;flex:none}
 #dlg{position:fixed;left:0;right:0;max-width:520px;margin:0 auto;top:100%;background:#fff;border-top:2px solid var(--ink);box-shadow:0 -8px 24px rgba(0,0,0,.08);z-index:40;display:none;font-family:var(--font)}
 #dlg.show{display:block}
-#dlg .drow{display:grid;grid-template-columns:minmax(0,1fr) 72px;height:48px;border-bottom:1px solid var(--line)}
-#dlg .drow input{border:0;padding:0 14px;font-size:17px;font-weight:600;min-width:0}
-#dlg .drow button{border-left:1px solid var(--line);font-weight:700;font-size:14px;background:var(--ink);color:#fff}
-#dlg .dl{display:flex;align-items:center;justify-content:space-between;height:26px;padding:0 14px;background:var(--head);border-bottom:1px solid var(--line);font-size:10px;font-weight:600;color:var(--mute);letter-spacing:.04em}
-#dlg .pal button{min-height:34px}
-#dlg .g3>button{min-height:38px;font-size:12px}
-#dlg .g2>button{min-height:42px}
+#dlg .dw{display:grid;grid-template-columns:minmax(0,1fr) 64px}
+#dlg .pal button{min-height:30px}
+#dlg .dbtn{display:grid;grid-template-rows:1fr 1fr;border-left:1px solid var(--line)}
+#dlg .dbtn button{font-size:13px;font-weight:700}
+#dlg .dbtn button+button{border-top:1px solid var(--line);font-weight:500;color:var(--mute)}
 #toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:stretch;background:var(--ink);color:#fff;font-family:var(--font);font-size:13px;font-weight:500;max-width:92vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 #toast.show{opacity:1}
 #toast.undo{pointer-events:auto}
@@ -183,7 +184,7 @@ nav.tabs svg{width:20px;height:20px}
 (() => {
 'use strict';
 const KEY = 'timetables.v1';
-const VERSION = '1.2';
+const VERSION = '1.2.1';
 const $ = (s) => document.querySelector(s);
 const app = $('#app'), dlg = $('#dlg');
 const pad = (n) => String(n).padStart(2, '0');
@@ -198,7 +199,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const isoWeek = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); };
 const mix = (hex, to, a) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(hex), B = p(to); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * a).toString(16).padStart(2, '0')).join(''); };
-const tint = (c) => mix(c, '#ffffff', 0.8);
+const tint = (c) => mix(c, '#ffffff', 0.62);
 const deep = (c) => mix(c, '#000000', 0.58);
 const PALETTE = ['#E5484D', '#F2994A', '#E5B92E', '#8BBF3F', '#3FB28A', '#2BA3B5', '#5B7CFA', '#3E4FB8', '#A877D6', '#D964A8', '#C27B5A', '#8C6E4A', '#6F8F72', '#7C8794', '#9AA0A6', '#111111'];
 const RANDOM_POOL = PALETTE.filter((p) => ['#111111', '#9AA0A6', '#7C8794'].indexOf(p) < 0);
@@ -211,8 +212,8 @@ const normName = (s) => (s || '').trim().replace(/\s+/g, ' ').toLowerCase();
 // ---------- Ngôn ngữ ----------
 const I18N = {
   vi: {
-    wd: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'], week: 'TUẦN', tabs: ['Ngày', 'Tuần', 'Thống kê', 'Mẫu', 'Phân loại'], all: 'Tất cả', ph: 'Tên block  #tag',
-    hint: 'Chạm ô trống để tạo block · chạm ô đầu/cuối của block để xoá bớt · giữ 0.8 giây để sửa tên, màu, phân loại · chạm 2 lần để kéo giãn hoặc di chuyển',
+    wd: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'], week: 'TUẦN', tabs: ['Ngày', 'Tuần', 'Thống kê', 'Mẫu', 'Phân loại'], tagTab: 'Tag', all: 'Tất cả', catsOpt: 'PHÂN LOẠI', on: 'Bật', off: 'Tắt', catsNote: 'Tắt: chỉ dùng tag (màu + thống kê theo tag). Bật: thêm phân loại cho block, có tab Phân loại.', tagStyle: 'MÀU TAG TRÊN BLOCK', tsFill: 'Tô nền block', tsText: 'Màu chữ', tagsOnly: 'Tag', untagged: 'Chưa gắn tag', ph: 'Tên block  #tag',
+    hint: 'Chạm ô trống để tạo block · chạm ô đầu/cuối của block để xoá bớt · chạm 2 lần để sửa tên và màu · giữ 0.5 giây để kéo giãn hoặc di chuyển',
     cancel: 'Huỷ', detail: 'Chi tiết block', done: 'Xong', name: 'TÊN', date: 'NGÀY', start: 'BẮT ĐẦU', end: 'KẾT THÚC', color: 'MÀU', cat: 'PHÂN LOẠI', tag: 'TAG', later: 'LẶP · NHẮC', laterV: 'Sẽ có ở bản sau', delBlock: 'Xoá block', newTag: '+ Tag mới', more: 'Chi tiết…',
     only: 'Chỉ ', scheduled: 'ĐÃ LÊN LỊCH', deep: 'DEEP WORK · #deep', count: 'SỐ BLOCK', byDay: 'THEO NGÀY (GIỜ)', byCat: 'Theo phân loại', byTag: 'Theo tag', noBlocks: 'Chưa có block nào trong tuần này.',
     tpl: 'Mẫu', saveDayTpl: (d) => 'Lưu ngày ' + d + ' làm mẫu', tplName: 'Tên mẫu', save: 'Lưu', tplHead: 'MẪU NGÀY', apply: (n, d) => 'Áp dụng “' + n + '” cho ' + d, tplNote: 'Mẫu thay toàn bộ block của ngày đang chọn (đổi ngày ở tab Ngày). Block lặp lại sẽ có ở bản sau.', blocks: (n) => n + ' block', tplWord: 'Mẫu',
@@ -224,8 +225,8 @@ const I18N = {
     undo: 'Hoàn tác', deleted: 'Đã xoá block', erased: 'Đã xoá 10 phút', removedN: (n) => n + ' block bị xoá vì không còn chỗ', applied: (n) => 'Đã áp dụng “' + n + '”', tplSaved: (n) => 'Đã lưu mẫu “' + n + '”', dayEmpty: 'Ngày này chưa có block nào', saveFail: 'Không lưu được dữ liệu', imported: 'Đã nhập dữ liệu', badFile: 'File không đúng định dạng Time Tables', fontOk: (n) => 'Đã nhập ' + n + ' file font', fontBad: 'Không đọc được file font', create: (t) => '+ Tạo #' + t, tplDeleted: 'Đã xoá mẫu', catDeleted: 'Đã xoá phân loại', tagDeleted: 'Đã xoá tag', fontCleared: 'Đã chuyển về phông hệ thống', merged: 'Đã gộp 2 block cùng tên'
   },
   en: {
-    wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], week: 'WEEK', tabs: ['Day', 'Week', 'Stats', 'Templates', 'Categories'], all: 'All', ph: 'Block name  #tag',
-    hint: 'Tap an empty cell to create a block · tap the first/last cell of a block to trim it · hold 0.8 s to edit name, colour, category · double-tap to stretch or move',
+    wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], week: 'WEEK', tabs: ['Day', 'Week', 'Stats', 'Templates', 'Categories'], tagTab: 'Tags', all: 'All', catsOpt: 'CATEGORIES', on: 'On', off: 'Off', catsNote: 'Off: tags only (colour + stats by tag). On: blocks also get a category, with a Categories tab.', tagStyle: 'TAG COLOUR ON BLOCK', tsFill: 'Fill the block', tsText: 'Text colour', tagsOnly: 'Tags', untagged: 'Untagged', ph: 'Block name  #tag',
+    hint: 'Tap an empty cell to create a block · tap the first/last cell of a block to trim it · double-tap to edit name and colour · hold 0.5 s to stretch or move',
     cancel: 'Cancel', detail: 'Block details', done: 'Done', name: 'NAME', date: 'DATE', start: 'START', end: 'END', color: 'COLOUR', cat: 'CATEGORY', tag: 'TAGS', later: 'REPEAT · ALERT', laterV: 'Coming in a later version', delBlock: 'Delete block', newTag: '+ New tag', more: 'Details…',
     only: 'Only ', scheduled: 'SCHEDULED', deep: 'DEEP WORK · #deep', count: 'BLOCKS', byDay: 'BY DAY (HOURS)', byCat: 'By category', byTag: 'By tag', noBlocks: 'No blocks this week yet.',
     tpl: 'Templates', saveDayTpl: (d) => 'Save ' + d + ' as template', tplName: 'Template name', save: 'Save', tplHead: 'DAY TEMPLATES', apply: (n, d) => 'Apply “' + n + '” to ' + d, tplNote: 'A template replaces every block on the selected day (change the day in the Day tab). Repeating blocks are coming in a later version.', blocks: (n) => n + (n === 1 ? ' block' : ' blocks'), tplWord: 'Template',
@@ -268,7 +269,7 @@ function defaults() {
       { id: uid(), name: 'Ngày quay', blocks: TB([['05:00','06:00','admin','Chuẩn bị',['ms']],['06:00','12:00','work','Quay',['client']],['12:00','13:00','rest','Ăn trưa'],['13:00','18:00','work','Quay',['client']],['19:30','21:00','personal','Gặp bạn']]) },
       { id: uid(), name: 'Cuối tuần chậm', blocks: TB([['08:00','09:30','personal','Đi chợ'],['10:00','12:00','creative','Vẽ',['deep']],['14:00','16:00','rest','Ngủ trưa'],['17:00','18:00','health','Bơi',['routine']],['19:00','21:00','personal','Xem phim']]) }
     ],
-    settings: { night: false, mode: 'cut', lang: 'vi' }
+    settings: { night: false, mode: 'cut', lang: 'vi', cats: false, tagStyle: 'fill' }
   };
 }
 
@@ -276,7 +277,7 @@ let state = null;
 try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
 if (!state || !Array.isArray(state.cats) || !state.blocks) state = defaults();
 function normalize() {
-  state.settings = Object.assign({ night: false, mode: 'cut', lang: 'vi' }, state.settings);
+  state.settings = Object.assign({ night: false, mode: 'cut', lang: 'vi', cats: false, tagStyle: 'fill' }, state.settings);
   state.templates = state.templates || [];
   if (!Array.isArray(state.tags)) state.tags = [];
   const old = state.tags.slice(); state.tags = [];
@@ -299,7 +300,10 @@ let typed = false;
 
 const cat = (id) => state.cats.find((c) => c.id === id) || state.cats[0];
 const findTag = (n) => state.tags.find((t) => t.name === n);
-const bcolor = (b) => { if (b.color) return b.color; for (const n of b.tags) { const t = findTag(n); if (t) return t.color; } return cat(b.c).color; };
+const bcolor = (b) => { if (b.color) return b.color; if (state.settings.tagStyle !== 'text') { for (const n of b.tags) { const t = findTag(n); if (t) return t.color; } } return catsOn() ? cat(b.c).color : '#9AA0A6'; };
+const catsOn = () => !!state.settings.cats;
+const firstTag = (b) => { for (const n of b.tags) { const t = findTag(n); if (t) return t; } return null; };
+const textColor = (b) => { if (state.settings.tagStyle === 'text') { const t = firstTag(b); if (t) return mix(t.color, '#000000', 0.3); } return deep(bcolor(b)); };
 const list = (d) => state.blocks[dkey(d || ui.date)] || [];
 const findB = (id) => list().find((b) => b.id === id);
 const snapshot = () => JSON.stringify(state);
@@ -356,6 +360,7 @@ function toast(msg, snap) {
   const t = $('#toast');
   toastSnap = snap || null;
   t.innerHTML = '<span>' + esc(msg) + '</span>' + (snap ? '<button type="button" id="undo">' + L().undo + '</button>' : '');
+  t.style.bottom = dlg.classList.contains('show') ? (window.innerHeight - dlg.getBoundingClientRect().top + 8) + 'px' : '';
   t.classList.toggle('undo', !!snap); t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('show', 'undo'); toastSnap = null; }, snap ? 4500 : 2200);
 }
@@ -368,14 +373,14 @@ $('#toast').addEventListener('click', (e) => {
 
 // ---------- Tên + #tag ----------
 function rawOf(b) { return b.t + b.tags.map((t) => ' #' + t).join(''); }
-function applyRaw(b, raw) {
+function applyRaw(b, raw, keepColor) {
   const tags = [];
   raw.replace(TAGRE, (m, n) => { const k = normTag(n); if (k && tags.indexOf(k) < 0) tags.push(k); return ''; });
   tags.forEach((n) => { if (!findTag(n)) state.tags.push({ name: n, color: unusedColor() }); });
   const added = tags.filter((t) => b.tags.indexOf(t) < 0);
   b.t = raw.replace(TAGRE, '').replace(/\s+/g, ' ').trim();
   b.tags = tags;
-  if (added.length) b.color = findTag(added[0]).color; // gắn tag mới → block đổi sang màu tag
+  if (added.length && !keepColor && state.settings.tagStyle !== 'text') b.color = findTag(added[0]).color; // gắn tag mới → block đổi sang màu tag
 }
 function tokenAt(inp) {
   const pos = inp.selectionStart == null ? inp.value.length : inp.selectionStart;
@@ -408,29 +413,30 @@ function liveName(inp) {
   if (inp.id !== 'inl' || !ui.sel) return;
   const b = findB(ui.sel); if (!b) return;
   b.t = inp.value.replace(TAGRE, '').replace(/\s+/g, ' ').trim();
-  save(); render();
+  save();
 }
 
 // ---------- Hộp sửa nhanh (nằm ngay trên bàn phím) ----------
 function openDlg(id) {
-  ui.sel = id; ui.mode = 'edit'; typed = false;
+  ui.sel = id; ui.mode = 'edit'; typed = false; ui.colorPicked = false;
   render(); renderDlg();
   const g = $('.grid'), cell = g && g.querySelector('.b[data-id="' + id + '"]');
   if (g && cell) g.scrollTop = Math.max(0, cell.closest('.row').offsetTop - 8);
 }
+// Hộp nhỏ: gợi ý tag + 16 màu + Xong / Chi tiết. Tên gõ trực tiếp trên block.
 function renderDlg() {
   const b = ui.mode === 'edit' && ui.sel && findB(ui.sel);
   if (!b) { dlg.classList.remove('show'); dlg.innerHTML = ''; return; }
   const T = L(), base = bcolor(b);
   const pal = PALETTE.map((p) => '<button type="button" data-d="color" data-c="' + p + '" class="' + (base.toUpperCase() === p ? 'pick' : '') + '" style="background:' + p + '" aria-label="' + p + '"></button>').join('');
-  const cats = state.cats.map((c) => '<button type="button" data-d="cat" data-c="' + c.id + '" class="cat' + (b.c === c.id ? ' on' : '') + '"><i style="background:' + c.color + '"></i>' + esc(c.name) + '</button>').join('');
-  dlg.innerHTML = '<div class="sugg" id="sugg"></div>' +
-    '<div class="drow"><input id="inl" value="' + esc(rawOf(b)) + '" placeholder="' + T.ph + '" enterkeyhint="done" autocomplete="off" autocapitalize="off" aria-label="' + T.name + '"><button type="button" data-d="done">' + T.done + '</button></div>' +
-    '<div class="dl"><span>' + T.color + '</span><span>' + fmt(b.s) + '–' + fmt(b.e) + '</span></div><div class="g g8 pal">' + pal + '</div>' +
-    '<div class="dl"><span>' + T.cat + '</span></div><div class="g g3">' + cats + '</div>' +
-    '<div class="g g2"><button type="button" data-d="more">' + T.more + '</button><button type="button" data-d="del" class="danger">' + T.delBlock + '</button></div>';
+  dlg.innerHTML = '<div class="sugg" id="sugg"></div><div class="dw"><div class="g g8 pal">' + pal + '</div><div class="dbtn"><button type="button" data-d="done" class="dark">' + T.done + '</button><button type="button" data-d="more">' + T.more + '</button></div></div>';
   dlg.classList.add('show');
   placeDlg();
+}
+function paintBlock(b) {
+  const base = bcolor(b), bg = tint(base);
+  document.querySelectorAll('.b[data-id="' + b.id + '"]').forEach((el) => { el.style.background = bg; el.style.boxShadow = 'inset 0 0 0 2px ' + base; el.style.borderRight = '1px solid ' + (el.dataset.last ? 'var(--line)' : bg); });
+  const lb = document.querySelector('.lbl-l.ed'); if (lb) lb.style.color = textColor(b);
 }
 function placeDlg() {
   if (!dlg.classList.contains('show')) return;
@@ -442,7 +448,7 @@ if (window.visualViewport) { visualViewport.addEventListener('resize', placeDlg)
 function closeDlg(commit) {
   if (ui.mode === 'edit') {
     const i = $('#inl'), b = ui.sel && findB(ui.sel);
-    if (commit && b && i) { applyRaw(b, i.value); setList(list()); }
+    if (commit && b && i) { applyRaw(b, i.value, ui.colorPicked); setList(list()); }
     if (document.activeElement && document.activeElement.id === 'inl') document.activeElement.blur();
     ui.sel = null; ui.mode = null;
   }
@@ -458,13 +464,11 @@ dlg.addEventListener('pointerdown', (e) => {
   const b = ui.sel && findB(ui.sel); if (!b) { closeDlg(false); render(); return; }
   const d = btn.dataset.d;
   if (d === 'done') { closeDlg(true); render(); }
-  else if (d === 'color') { b.color = btn.dataset.c; save(); dlg.querySelectorAll('.pal button').forEach((x) => x.classList.toggle('pick', x === btn)); render(); }
-  else if (d === 'cat') { b.c = btn.dataset.c; save(); dlg.querySelectorAll('[data-d=cat]').forEach((x) => x.classList.toggle('on', x === btn)); render(); }
+  else if (d === 'color') { b.color = btn.dataset.c; ui.colorPicked = true; save(); dlg.querySelectorAll('.pal button').forEach((x) => x.classList.toggle('pick', x === btn)); paintBlock(b); }
   else if (d === 'more') { const id = b.id; closeDlg(true); openDetail(id); }
   else if (d === 'del') { const snap = snapshot(); const id = b.id; closeDlg(false); setList(list().filter((x) => x.id !== id)); render(); toast(L().deleted, snap); }
 });
-dlg.addEventListener('input', (e) => { if (e.target.id === 'inl') { typed = true; updateSugg(e.target); liveName(e.target); } });
-dlg.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'inl') { e.preventDefault(); closeDlg(true); render(); } });
+
 
 // ---------- Xử lý chồng giờ ----------
 function resolve(Lst, b, oldS) {
@@ -519,7 +523,7 @@ function weekBar() {
   return '<div class="bar wk" data-swipe="week"><button data-a="wk" data-d="-1" aria-label="‹">' + ICON.l + '</button><h1 class="lbl">' + L().week + ' ' + isoWeek(mon) + ' · ' + dm(mon) + ' – ' + dm(addDays(mon, 6)) + '</h1><button data-a="wk" data-d="1" aria-label="›">' + ICON.r + '</button><button data-a="settings" aria-label="' + L().settings + '">' + ICON.menu + '</button></div>';
 }
 function navHTML() {
-  const t = L().tabs;
+  const t = L().tabs.slice(); if (!catsOn()) t[4] = L().tagTab;
   return '<nav class="tabs">' + TABP.map(([v, p], i) => '<button data-a="tab" data-v="' + v + '" class="' + (ui.view === v ? 'on' : '') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' + p + '</svg>' + t[i] + '</button>').join('') + '</nav>';
 }
 const wdOf = (d) => L().wd[(d.getDay() + 6) % 7];
@@ -529,6 +533,8 @@ function labelRect(s, e, h0) {
   const vs = Math.max(s, h0 * 60); if (e <= vs) return null;
   const rs = Math.floor(vs / 60), re = Math.floor((e - 1) / 60);
   if (rs === re) return { c: (vs % 60) / 10, w: (e - vs) / 10, r: rs - h0, h: 1 };
+  const n = re - rs + 1;
+  if (n >= 3 && n % 2 === 1) return { c: 0, w: 6, r: rs + (n - 1) / 2 - h0, h: 1 }; // số hàng lẻ → hàng chính giữa
   const cand = [];
   const c0 = (vs % 60) / 10, endc = (e - re * 60) / 10;
   cand.push({ c: c0, w: 6 - c0, r: rs - h0, h: 1 });
@@ -565,7 +571,7 @@ function dayView() {
       let inner = '';
       if (isSel && ui.mode === 'handles' && first) inner += '<span class="h start" data-h="start" style="background:' + base + '"></span>';
       if (isSel && ui.mode === 'handles' && last) inner += '<span class="h end" data-h="end" style="background:' + base + '"></span>';
-      cells += '<div class="b' + (isSel ? ' sel' : '') + '" data-id="' + b.id + '" data-s="' + t + '" data-span="' + span + '" style="grid-column:span ' + span + ';background:' + bg + ';border-right:1px solid ' + (last ? 'var(--line)' : bg) + ';' + (isSel ? 'box-shadow:inset 0 0 0 2px ' + base + ';' : '') + (dim ? 'opacity:.22;' : '') + '">' + inner + '</div>';
+      cells += '<div class="b' + (isSel ? ' sel' : '') + '" data-id="' + b.id + '" data-s="' + t + '" data-span="' + span + '"' + (last ? ' data-last="1"' : '') + ' style="grid-column:span ' + span + ';background:' + bg + ';border-right:1px solid ' + (last ? 'var(--line)' : bg) + ';' + (isSel ? 'box-shadow:inset 0 0 0 2px ' + base + ';' : '') + (dim ? 'opacity:.22;' : '') + '">' + inner + '</div>';
       i += span;
     }
     const here = isToday && Math.floor(nm / 60) === h;
@@ -579,7 +585,8 @@ function dayView() {
     const base = bcolor(b), dim = ui.tag !== 'all' && b.tags.indexOf(ui.tag) < 0;
     const isSel = ui.sel === b.id;
     const pos = 'left:calc(36px + (100% - 36px) * ' + (R.c / 6) + ');width:calc((100% - 36px) * ' + (R.w / 6) + ');top:calc(var(--rowH) * ' + R.r + ');height:calc(var(--rowH) * ' + R.h + ' - 1px);';
-    if (b.t) labels += '<div class="lbl-l" data-fit="1" style="' + pos + 'color:' + deep(base) + ';' + (dim ? 'opacity:.22;' : '') + (isSel && ui.mode === 'handles' ? 'opacity:.35;' : '') + '"><span>' + esc(b.t) + '</span></div>';
+    if (isSel && ui.mode === 'edit') labels += '<div class="lbl-l ed" style="' + pos + 'color:' + textColor(b) + '"><input id="inl" value="' + esc(rawOf(b)) + '" placeholder="' + T.ph + '" enterkeyhint="done" autocomplete="off" autocapitalize="off" aria-label="' + T.name + '"></div>';
+    else if (b.t) labels += '<div class="lbl-l" data-fit="1" style="' + pos + 'color:' + textColor(b) + ';' + (dim ? 'opacity:.22;' : '') + (isSel && ui.mode === 'handles' ? 'opacity:.35;' : '') + '"><span>' + esc(b.t) + '</span></div>';
     if (isSel && ui.mode === 'handles') labels += '<span class="mv" data-mv="1" style="left:calc(36px + (100% - 36px) * ' + ((R.c + R.w / 2) / 6) + ');top:calc(var(--rowH) * ' + (R.r + R.h / 2) + ' - 0.5px);background:' + base + '" aria-label="move"></span>';
   });
   const hint = !L0.length && !ui.sel ? '<div class="hint">' + T.hint + '</div>' : '';
@@ -607,7 +614,7 @@ function detailView() {
     '<div class="prop"><span class="k">' + T.date + '</span><span class="v">' + wdOf(ui.date) + ' ' + dm(ui.date) + ' · ' + fmt(b.s) + '–' + fmt(b.e) + ' · ' + hm(b.e - b.s) + '</span></div>' +
     timeRow(T.start, 'start', b.s) + timeRow(T.end, 'end', b.e) +
     '<div class="prop"><span class="k">' + T.color + '</span><div class="g g8 pal">' + pal + '</div></div>' +
-    '<div class="prop"><span class="k">' + T.cat + '</span><div class="g g2">' + cats + '</div></div>' +
+    (catsOn() ? '<div class="prop"><span class="k">' + T.cat + '</span><div class="g g2">' + cats + '</div></div>' : '') +
     '<div class="prop"><span class="k">' + T.tag + '</span><div class="g g3">' + tags + '</div></div>' +
     (ui.newTag ? '<div class="inrow"><input id="newtag" placeholder="' + T.tagPh + '" autocomplete="off" autocapitalize="off" enterkeyhint="done"><button data-a="addtag">' + T.add + '</button></div>' : '') +
     '<div class="prop"><span class="k">' + T.later + '</span><span class="v muted">' + T.laterV + '</span></div>' +
@@ -618,7 +625,9 @@ function detailView() {
 // ---------- TUẦN ----------
 function weekView() {
   const T = L(), mon = monday(ui.date), start = state.settings.night ? 0 : 6, span = (24 - start) * 60, todayK = dkey(new Date());
-  const chips = '<button data-a="wcat" data-c="all" class="' + (ui.weekCat === 'all' ? 'on' : '') + '">' + T.all + '</button>' + state.cats.map((c) => '<button data-a="wcat" data-c="' + c.id + '" class="' + (ui.weekCat === c.id ? 'on' : '') + '"><i style="background:' + c.color + '"></i>' + T.only + esc(c.name) + '</button>').join('');
+  const chips = '<button data-a="wcat" data-c="all" class="' + (ui.weekCat === 'all' ? 'on' : '') + '">' + T.all + '</button>' + (catsOn()
+    ? state.cats.map((c) => '<button data-a="wcat" data-c="' + c.id + '" class="' + (ui.weekCat === c.id ? 'on' : '') + '"><i style="background:' + c.color + '"></i>' + T.only + esc(c.name) + '</button>').join('')
+    : state.tags.map((t) => '<button data-a="wcat" data-c="#' + esc(t.name) + '" class="' + (ui.weekCat === '#' + t.name ? 'on' : '') + '"><i style="background:' + t.color + '"></i>' + T.only + '#' + esc(t.name) + '</button>').join(''));
   const nw = new Date(), nm = nw.getHours() * 60 + nw.getMinutes();
   let head = '', cols = '', hrs = '';
   for (let h = start; h < 24; h++) hrs += '<span>' + pad(h) + '</span>';
@@ -629,8 +638,8 @@ function weekView() {
     list(d).forEach((b) => {
       if (b.e <= start * 60) return;
       const s = Math.max(b.s, start * 60), base = bcolor(b);
-      const dim = ui.weekCat !== 'all' && b.c !== ui.weekCat;
-      blocks += '<div class="wb" style="top:' + ((s - start * 60) / span * 100) + '%;height:' + ((b.e - s) / span * 100) + '%;background:' + tint(base) + ';color:' + deep(base) + ';border-top:2px solid ' + base + ';' + (dim ? 'opacity:.15;' : '') + '">' + (b.e - s >= 40 ? esc(b.t) : '') + '</div>';
+      const wc = ui.weekCat, dim = wc !== 'all' && (wc.charAt(0) === '#' ? b.tags.indexOf(wc.slice(1)) < 0 : b.c !== wc);
+      blocks += '<div class="wb" style="top:' + ((s - start * 60) / span * 100) + '%;height:' + ((b.e - s) / span * 100) + '%;background:' + tint(base) + ';color:' + textColor(b) + ';border-top:2px solid ' + base + ';' + (dim ? 'opacity:.15;' : '') + '">' + (b.e - s >= 40 ? esc(b.t) : '') + '</div>';
     });
     if (today && nm >= start * 60) blocks += '<div class="wnow" style="top:' + ((nm - start * 60) / span * 100) + '%"></div>';
     cols += '<div class="wkcol" data-a="wday" data-k="' + i + '" style="background-image:linear-gradient(to bottom,transparent calc(100% - 1px),var(--line) 0);background-size:100% calc(100% / ' + (24 - start) + ');' + (today ? 'background-color:#FAFAFB;' : '') + '">' + blocks + '</div>';
@@ -644,17 +653,19 @@ function statsView() {
   const days = []; let total = 0, count = 0; const byCat = {}, byTag = {};
   for (let i = 0; i < 7; i++) {
     const per = {}; let dt = 0;
-    list(addDays(mon, i)).forEach((b) => { const d = b.e - b.s; per[b.c] = (per[b.c] || 0) + d; dt += d; byCat[b.c] = (byCat[b.c] || 0) + d; b.tags.forEach((t) => { byTag[t] = (byTag[t] || 0) + d; }); count++; });
+    list(addDays(mon, i)).forEach((b) => { const d = b.e - b.s; const gk = catsOn() ? b.c : (b.tags[0] ? '#' + b.tags[0] : '#'); per[gk] = (per[gk] || 0) + d; dt += d; byCat[b.c] = (byCat[b.c] || 0) + d; b.tags.forEach((t) => { byTag[t] = (byTag[t] || 0) + d; }); count++; });
     total += dt; days.push({ per, dt });
   }
   const maxD = Math.max(480, Math.ceil(Math.max.apply(null, days.map((d) => d.dt)) / 60) * 60);
   const todayK = dkey(new Date());
   const cols = days.map((d, i) => {
-    const parts = state.cats.filter((c) => d.per[c.id]).map((c) => '<i style="height:' + (d.per[c.id] / maxD * 100) + '%;background:' + c.color + '"></i>').join('');
+    const groups = catsOn() ? state.cats.map((c) => [c.id, c.color]) : state.tags.map((t) => ['#' + t.name, t.color]).concat([['#', '#C9CDD2']]);
+    const parts = groups.filter((g) => d.per[g[0]]).map((g) => '<i style="height:' + (d.per[g[0]] / maxD * 100) + '%;background:' + g[1] + '"></i>').join('');
     return '<div class="col"><div class="stk">' + parts + '</div><div class="lb' + (dkey(addDays(mon, i)) === todayK ? ' on' : '') + '">' + T.wd[i] + '</div></div>';
   }).join('');
   const second = findTag('deep') ? [T.deep, hm(byTag.deep || 0)] : [T.count, String(count)];
-  let rowsData = ui.statsMode === 'cat'
+  const smode = catsOn() ? ui.statsMode : 'tag';
+  let rowsData = smode === 'cat'
     ? state.cats.map((c) => ({ name: c.name, v: byCat[c.id] || 0, color: c.color }))
     : state.tags.map((t) => ({ name: '#' + t.name, v: byTag[t.name] || 0, color: t.color }));
   rowsData = rowsData.filter((r) => r.v > 0).sort((a, b) => b.v - a.v);
@@ -662,7 +673,7 @@ function statsView() {
   const rows = rowsData.length ? rowsData.map((r) => '<div class="srow"><span style="font-weight:600"><i style="background:' + r.color + '"></i>' + esc(r.name) + '</span><span><i style="display:block;height:14px;width:' + (r.v / maxR * 100) + '%;background:' + r.color + ';margin:0"></i></span><span class="r" style="font-weight:600;font-size:12px">' + hm(r.v) + '</span><span class="r muted" style="font-size:11px">' + Math.round(r.v / total * 100) + '%</span></div>').join('') : '<div class="foot">' + T.noBlocks + '</div>';
   return '<div class="view">' + weekBar() + '<div class="scroll" data-keep="sscroll"><div class="kpi"><div><small>' + T.scheduled + '</small><b>' + hm(total) + '</b></div><div><small>' + second[0] + '</small><b>' + second[1] + '</b></div></div>' +
     '<div class="hd first">' + T.byDay + '</div><div class="chart"><div class="ax"><span>' + maxD / 60 + '</span><span>' + maxD / 120 + '</span><span>0</span></div><div class="cols">' + cols + '</div></div>' +
-    '<div class="seg2"><button data-a="smode" data-m="cat" class="' + (ui.statsMode === 'cat' ? 'on' : '') + '">' + T.byCat + '</button><button data-a="smode" data-m="tag" class="' + (ui.statsMode === 'tag' ? 'on' : '') + '">' + T.byTag + '</button></div>' + rows + '</div></div>';
+    (catsOn() ? '<div class="seg2"><button data-a="smode" data-m="cat" class="' + (ui.statsMode === 'cat' ? 'on' : '') + '">' + T.byCat + '</button><button data-a="smode" data-m="tag" class="' + (ui.statsMode === 'tag' ? 'on' : '') + '">' + T.byTag + '</button></div>' : '<div class="hd">' + T.byTag.toUpperCase() + '</div>') + rows + '</div></div>';
 }
 
 // ---------- MẪU ----------
@@ -685,8 +696,9 @@ function catView() {
   const T = L(), mon = monday(ui.date); const hrs = {}, cnt = {}, tagH = {}, tagC = {};
   for (let i = 0; i < 7; i++) list(addDays(mon, i)).forEach((b) => { hrs[b.c] = (hrs[b.c] || 0) + b.e - b.s; cnt[b.c] = (cnt[b.c] || 0) + 1; b.tags.forEach((t) => { tagH[t] = (tagH[t] || 0) + b.e - b.s; tagC[t] = (tagC[t] || 0) + 1; }); });
   const pk = ui.pick;
+  if (!catsOn() && pk.type === 'cat') { pk.type = 'tag'; pk.i = 0; }
   if (pk.type === 'cat' && pk.i >= state.cats.length) pk.i = 0;
-  if (pk.type === 'tag' && pk.i >= state.tags.length) { pk.type = 'cat'; pk.i = 0; }
+  if (pk.type === 'tag' && pk.i >= state.tags.length) { if (catsOn() || !state.tags.length) { pk.type = 'cat'; } pk.i = 0; }
   const cur = pk.type === 'cat' ? state.cats[pk.i] : state.tags[pk.i];
   const cols = 'grid-template-columns:60px minmax(0,1fr) 64px 80px';
   const head = '<div class="tbl-h" style="' + cols + '"><span class="c">' + T.colColor + '</span><span>' + T.colName + '</span><span class="r">' + T.colBlocks + '</span><span class="r">' + T.colHours + '</span></div>';
@@ -701,6 +713,9 @@ function catView() {
   const pal = PALETTE.map((p) => '<button data-a="color" data-c="' + p + '" class="' + (cur.color.toUpperCase() === p ? 'pick' : '') + '" style="background:' + p + '" aria-label="' + p + '"></button>').join('');
   const delBtn = pk.type === 'cat' ? (state.cats.length > 1 ? '<button class="big danger" data-a="delcat">' + T.delCat(esc(cur.name)) + '</button>' : '') : '<button class="big danger" data-a="deltag">' + T.delTag(esc(cur.name)) + '</button>';
   const palBlock = '<div class="hd"><span>' + T.colorFor(esc(label)) + '</span><span>' + cur.color + '</span></div><div class="g g8 pal">' + pal + '</div>' + delBtn;
+  if (!catsOn()) return '<div class="view"><div class="title"><h1>' + T.tagsOnly + '</h1><button class="dark" data-a="newtag2">' + T.addTag + '</button></div><div class="scroll" data-keep="cscroll">' +
+    (ui.newTag ? '<div class="inrow"><input id="newtag" placeholder="' + T.tagPh + '" autocomplete="off" autocapitalize="off" enterkeyhint="done"><button data-a="addtag">' + T.add + '</button></div>' : '') +
+    head + tagRows + (pk.type === 'tag' && cur ? palBlock : '') + '<div class="foot"></div></div></div>';
   return '<div class="view"><div class="title"><h1>' + T.cats + '</h1><button class="dark" data-a="addcat">' + T.addCat + '</button></div><div class="scroll" data-keep="cscroll">' +
     head + catRows + (pk.type === 'cat' ? palBlock : '') +
     '<div class="hd"><span>' + T.tagsHead + '</span><button data-a="newtag2">' + T.addTag + '</button></div>' +
@@ -714,7 +729,9 @@ function settingsView() {
   const seg = (a, items) => '<div class="g g2">' + items.map(([v, l, on]) => '<button data-a="' + a + '" data-v="' + v + '" class="' + (on ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
   return '<div class="view"><div class="title3"><button data-a="closeset">' + T.back + '</button><h1>' + T.settings + '</h1><span></span></div><div class="scroll" data-keep="setscroll">' +
     '<div class="hd first">' + T.lang + '</div>' + seg('lang', [['vi', 'Tiếng Việt', S.lang === 'vi'], ['en', 'English', S.lang === 'en']]) +
-    '<div class="hd">' + T.night + '</div>' + seg('nightset', [['0', T.hide, !S.night], ['1', T.show, S.night]]) +
+    '<div class="hd">' + T.tagStyle + '</div>' + seg('tagstyle', [['fill', T.tsFill, S.tagStyle !== 'text'], ['text', T.tsText, S.tagStyle === 'text']]) +
+    '<div class="hd">' + T.catsOpt + '</div>' + seg('catsset', [['0', T.off, !S.cats], ['1', T.on, S.cats]]) + '<div class="foot">' + T.catsNote + '</div>' +
+    '<div class="hd" style="margin-top:0">' + T.night + '</div>' + seg('nightset', [['0', T.hide, !S.night], ['1', T.show, S.night]]) +
     '<div class="hd">' + T.overlap + '</div>' + seg('mode', [['cut', T.trim, S.mode === 'cut'], ['push', T.shift, S.mode === 'push']]) + '<div class="foot">' + T.overlapNote + '</div>' +
     '<div class="hd" style="margin-top:0">' + T.font + '</div><div class="foot" style="padding-bottom:12px;color:var(--ink);font-size:13px">' + (fontNames.length ? esc(T.fontUsing(fontNames.join(', '))) : T.fontNone) + '</div>' +
     '<div class="g g2"><button data-a="fontimp">' + T.fontImport + '</button><button data-a="fontclear">' + T.fontSys + '</button></div><div class="foot">' + T.fontNote + '</div>' +
@@ -760,7 +777,7 @@ app.addEventListener('pointerdown', (e) => {
   suppress = false;
   const sg = e.target.closest('[data-sg]');
   if (sg) { e.preventDefault(); pickSugg(sg.dataset.sg); suppressClick(); return; }
-  if (ui.mode === 'edit') { closeDlg(true); render(); suppressClick(); drag = null; return; }
+  if (ui.mode === 'edit') { if (e.target.closest('#inl')) return; closeDlg(true); render(); suppressClick(); drag = null; return; }
   const sw = e.target.closest('[data-swipe]');
   if (sw) swipe = { kind: sw.dataset.swipe, x: e.clientX, y: e.clientY };
   if (ui.view !== 'day' || ui.detail) return;
@@ -779,7 +796,7 @@ app.addEventListener('pointerdown', (e) => {
   if (bl) {
     const id = bl.dataset.id, t = timeAt(e.clientX, e.clientY);
     drag = { type: 'press', id, t, x: e.clientX, y: e.clientY, long: false };
-    drag.timer = setTimeout(() => { if (drag && drag.type === 'press') { drag.long = true; clearTimeout(pendingErase); pendingErase = null; pendingFn = null; openDlg(id); if (navigator.vibrate) navigator.vibrate(10); } }, 800);
+    drag.timer = setTimeout(() => { if (drag && drag.type === 'press') { drag.long = true; clearTimeout(pendingErase); pendingErase = null; pendingFn = null; ui.sel = id; ui.mode = 'handles'; render(); if (navigator.vibrate) navigator.vibrate(10); } }, 500);
     return;
   }
   const c = e.target.closest('.e[data-t]');
@@ -833,11 +850,11 @@ function endDrag(e, cancelled) {
   if (cancelled) { ui.preview = null; ui.override = null; render(); return; }
   suppressClick();
   if (d.type === 'press') {
-    if (d.long) { focusInl(); return; }
+    if (d.long) return;
     const now = Date.now();
-    if (lastTap.id === d.id && now - lastTap.t < 320) {   // chạm 2 lần → chấm kéo giãn / di chuyển
+    if (lastTap.id === d.id && now - lastTap.t < 320) {   // chạm 2 lần → sửa tên + màu
       clearTimeout(pendingErase); pendingErase = null; pendingFn = null; lastTap = { id: null, t: 0 };
-      ui.sel = d.id; ui.mode = 'handles'; render(); return;
+      openDlg(d.id); focusInl(); return;
     }
     lastTap = { id: d.id, t: now };
     if (ui.sel === d.id) return;
@@ -868,7 +885,7 @@ function addTag(fromDetail) {
   const v = normTag(i.value).replace(/\s+/g, '-');
   if (!v) { ui.newTag = false; render(); return; }
   if (!findTag(v)) state.tags.push({ name: v, color: unusedColor() });
-  if (fromDetail && ui.detail) { const b = findB(ui.detail.id); if (b && b.tags.indexOf(v) < 0) { b.tags.push(v); b.color = findTag(v).color; } }
+  if (fromDetail && ui.detail) { const b = findB(ui.detail.id); if (b && b.tags.indexOf(v) < 0) { b.tags.push(v); if (state.settings.tagStyle !== 'text') b.color = findTag(v).color; } }
   else { ui.pick = { type: 'tag', i: state.tags.findIndex((t) => t.name === v) }; }
   ui.newTag = false; save(); render();
 }
@@ -952,6 +969,8 @@ const A = {
   day: (el) => { ui.date = addDays(monday(ui.date), +el.dataset.k); ui.sel = null; ui.mode = null; render(); },
   tag: (el) => { ui.tag = el.dataset.t; render(); },
   lang: (el) => { state.settings.lang = el.dataset.v; save(); render(); },
+  tagstyle: (el) => { state.settings.tagStyle = el.dataset.v; save(); render(); },
+  catsset: (el) => { state.settings.cats = el.dataset.v === '1'; ui.pick = { type: state.settings.cats ? 'cat' : 'tag', i: 0 }; ui.weekCat = 'all'; save(); render(); },
   nightset: (el) => { state.settings.night = el.dataset.v === '1'; save(); render(); },
   mode: (el) => { state.settings.mode = el.dataset.v; save(); render(); },
   fontimp: () => $('#fontimp').click(),
@@ -959,7 +978,7 @@ const A = {
   dt: (el) => { const b = findB(ui.detail.id); if (!b) return; const d = +el.dataset.d; if (el.dataset.edge === 'start') commitChange(b.id, clamp(b.s + d, 0, b.e - 10), b.e); else commitChange(b.id, b.s, clamp(b.e + d, b.s + 10, 1440)); render(); },
   dcolor: (el) => { const b = findB(ui.detail.id); if (!b) return; b.color = el.dataset.c; save(); render(); },
   dcat: (el) => { const b = findB(ui.detail.id); if (!b) return; b.c = el.dataset.c; save(); render(); },
-  dtag: (el) => { const b = findB(ui.detail.id); if (!b) return; const t = el.dataset.t, k = b.tags.indexOf(t); if (k >= 0) b.tags.splice(k, 1); else { b.tags.push(t); b.color = findTag(t).color; } save(); render(); },
+  dtag: (el) => { const b = findB(ui.detail.id); if (!b) return; const t = el.dataset.t, k = b.tags.indexOf(t); if (k >= 0) b.tags.splice(k, 1); else { b.tags.push(t); if (state.settings.tagStyle !== 'text') b.color = findTag(t).color; } save(); render(); },
   newtag: () => { ui.newTag = true; render(); const i = $('#newtag'); if (i) i.focus(); },
   newtag2: () => { ui.newTag = true; render(); const i = $('#newtag'); if (i) i.focus(); },
   addtag: () => addTag(!!ui.detail),
@@ -971,7 +990,7 @@ const A = {
   smode: (el) => { ui.statsMode = el.dataset.m; render(); },
   tplsel: (el) => { ui.tplSel = +el.dataset.i; render(); },
   tpldel: (el) => { const snap = snapshot(); state.templates.splice(+el.dataset.i, 1); ui.tplSel = 0; save(); render(); toast(L().tplDeleted, snap); },
-  tplapply: () => { const t = state.templates[ui.tplSel]; if (!t) return; const snap = snapshot(); setList(t.blocks.map((b) => ({ id: uid(), s: b.s, e: b.e, c: state.cats.some((c) => c.id === b.c) ? b.c : state.cats[0].id, t: b.t, tags: b.tags.slice(), color: b.color }))); ui.view = 'day'; ui.sel = null; ui.mode = null; render(); toast(L().applied(t.name), snap); },
+  tplapply: () => { const t = state.templates[ui.tplSel]; if (!t) return; const snap = snapshot(); const used = new Set(); const out = t.blocks.map((b) => { const nb = { id: uid(), s: b.s, e: b.e, c: state.cats.some((c) => c.id === b.c) ? b.c : state.cats[0].id, t: b.t, tags: b.tags.slice(), color: b.color }; if (!nb.color && !(nb.tags.length && state.settings.tagStyle !== 'text') && !catsOn()) { const free = RANDOM_POOL.filter((p) => !used.has(p)); nb.color = free.length ? free[Math.floor(Math.random() * free.length)] : randomHex(used); } if (nb.color) used.add(nb.color); return nb; }); setList(out); ui.view = 'day'; ui.sel = null; ui.mode = null; render(); toast(L().applied(t.name), snap); },
   newtpl: () => { ui.newTpl = true; render(); const i = $('#tplname'); if (i) i.focus(); },
   savetpl: () => saveTpl(),
   pick: (el, e) => { if (e.target.closest('input')) return; const type = el.dataset.type, i = +el.dataset.i; if (ui.pick.type === type && ui.pick.i === i) return; ui.pick = { type, i }; render(); },
@@ -1003,7 +1022,8 @@ app.addEventListener('click', (e) => {
 });
 app.addEventListener('input', (e) => {
   const t = e.target;
-  if (t.id === 'dname') { typed = true; updateSugg(t); }
+  if (t.id === 'inl') { typed = true; updateSugg(t); liveName(t); }
+  else if (t.id === 'dname') { typed = true; updateSugg(t); }
   else if (t.id === 'catname') { state.cats[ui.pick.i].name = t.value; save(); }
 });
 document.addEventListener('selectionchange', () => { const a = document.activeElement; if (typed && a && (a.id === 'inl' || a.id === 'dname')) updateSugg(a); });
@@ -1016,7 +1036,8 @@ app.addEventListener('change', (e) => {
 app.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return;
   const t = e.target;
-  if (t.id === 'dname') { e.preventDefault(); const b = findB(ui.detail.id); if (b) applyRaw(b, t.value); save(); t.blur(); render(); }
+  if (t.id === 'inl') { e.preventDefault(); closeDlg(true); render(); }
+  else if (t.id === 'dname') { e.preventDefault(); const b = findB(ui.detail.id); if (b) applyRaw(b, t.value); save(); t.blur(); render(); }
   else if (t.id === 'newtag') { e.preventDefault(); addTag(!!ui.detail); }
   else if (t.id === 'tplname') { e.preventDefault(); saveTpl(); }
   else if (t.id === 'catname') { e.preventDefault(); t.blur(); render(); }
